@@ -80,13 +80,13 @@ mcp = FastMCP(
 
 # File catalog
 
-static_dir = BASE_DIR.joinpath('data')
+static_dir = BASE_DIR.joinpath('data', 'files')
 if static_dir.is_dir():
     static_resources = DirectoryResource(
-        uri=AnyUrl("concepts://dataset/files"),
+        uri=AnyUrl("studies://data/files"),
         path=static_dir,
         name="Dataset Documentation Files",
-        description="Lists the documentation files available in the dataset resources directory.",
+        description="Contains all the dataset documentation files.",
         recursive=True
     )
 
