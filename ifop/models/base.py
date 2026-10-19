@@ -24,15 +24,42 @@ class StudyModel(BaseModel):
 
 
 class WebStudyModel(BaseModel):
-    title: str = Field(...)
-    slug: str | None = Field(None)
-    url: str | None = Field(None)
-    date: str | None = Field(None)
-    year: int | None = Field(None)
-    abstract: str | None = Field(None)
-    pdf_url: str | None = Field(None)
-    abstract_title: str | None = Field(None)
-    abstract_text: str | None = Field(None)
+    title: str = Field(
+        ...,
+        description="Title of the IFOP study."
+    )
+    slug: str | None = Field(
+        None,
+        description="Slug automatically generated from the title if not provided."
+    )
+    url: str | None = Field(
+        None,
+        description="URL to the IFOP study."
+    )
+    date: str | None = Field(
+        None,
+        description="Date the IFOP study was conducted."
+    )
+    year: int | None = Field(
+        None,
+        description="Year of the IFOP study."
+    )
+    abstract: str | None = Field(
+        None,
+        description="Abstract of the IFOP study."
+    )
+    pdf_url: str | None = Field(
+        None,
+        description="PDF URL of the IFOP study."
+    )
+    abstract_title: str | None = Field(
+        None,
+        description="Title of the abstract of the IFOP study."
+    )
+    abstract_text: str | None = Field(
+        None,
+        description="Text of the abstract of the IFOP study."
+    )
 
     @field_validator('pdf_url')
     @classmethod
@@ -43,11 +70,49 @@ class WebStudyModel(BaseModel):
 
 
 class PaginatedWebStudyModel(BaseModel):
-    items: list[WebStudyModel] = Field(default_factory=list)
-    total: int = Field(0)
-    limit: int = Field(100, le=100)
-    offset: int = Field(0, ge=0)
+    items: list[WebStudyModel] = Field(
+        default_factory=list,
+        description="List of studies."
+    )
+    total: int = Field(
+        0,
+        description="Total number of studies."
+    )
+    limit: int = Field(
+        100,
+        le=100,
+        description="Maximum number of studies to return."
+    )
+    offset: int = Field(
+        0,
+        ge=0,
+        description="Offset to start returning from."
+    )
 
 
 class WebStudyInfoModel(BaseModel):
-    number_of_pages: int = Field(0)
+    number_of_pages: int = Field(
+        0,
+        description="Total number of pages of IFOP studies."
+    )
+
+
+class ListStudiesModel(BaseModel):
+    items: list[dict] = Field(
+        default_factory=list,
+        description="List of IFOP studies."
+    )
+    total: int = Field(
+        0,
+        description="Total number of IFOP studies."
+    )
+    limit: int = Field(
+        100,
+        le=100,
+        description="Maximum number of IFOP studies to return."
+    )
+    offset: int = Field(
+        0,
+        ge=0,
+        description="Number of IFOP studies to skip before starting to collect the result set."
+    )
