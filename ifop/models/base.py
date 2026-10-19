@@ -76,7 +76,11 @@ class PaginatedWebStudyModel(BaseModel):
     )
     total: int = Field(
         0,
-        description="Total number of studies."
+        description="Overall total number of studies."
+    )
+    search_count: int = Field(
+        0,
+        description="Total number of studies matching the search criteria."
     )
     limit: int = Field(
         100,
@@ -104,7 +108,7 @@ class ListStudiesModel(BaseModel):
     )
     total: int = Field(
         0,
-        description="Total number of IFOP studies."
+        description="Overall total number of studies."
     )
     limit: int = Field(
         100,
@@ -114,5 +118,5 @@ class ListStudiesModel(BaseModel):
     offset: int = Field(
         0,
         ge=0,
-        description="Number of IFOP studies to skip before starting to collect the result set."
+        description="Offset to start returning from."
     )

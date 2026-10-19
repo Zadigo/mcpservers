@@ -38,8 +38,8 @@ from components.tools.search import search_web_studies
                 "title": "élections",
                 "year": None,
                 "abstract": None,
-                "date_min": datetime.datetime(2000, 1, 1),
-                "date_max": datetime.datetime(2006, 1, 1),
+                "date_min": str(datetime.datetime(2000, 1, 1).date()),
+                "date_max": str(datetime.datetime(2006, 1, 1).date()),
                 "limit": 100,
                 "offset": 0
             }
