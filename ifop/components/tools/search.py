@@ -5,13 +5,14 @@ import json
 import httpx2
 import polars
 from fastmcp.tools import tool
+from mcp.types import CallToolResult, TextContent
 from pydantic import BaseModel
 
 from models.base import ListStudiesModel, PaginatedWebStudyModel, WebStudyModel
 from utils import JSON_REGISTRY, WEB_REGISTRY
 
 
-def paginate[T= BaseModel](df: polars.DataFrame, model: type[T], items: list[WebStudyModel], limit: int = 100, offset: int = 0) -> T:
+def paginate[T = BaseModel](df: polars.DataFrame, model: type[T], items: list[WebStudyModel], limit: int = 100, offset: int = 0) -> T:
     paginated_items = items[offset:offset + limit]
 
     return model(
@@ -48,7 +49,7 @@ async def load_pdf(url: str) -> io.BytesIO:
 
 
 @tool
-async def search_web_studies(
+async def search_web_studies_by_title(
     title: str,
     abstract: str | None = None,
     year: int | None = None,
@@ -163,13 +164,92 @@ async def search_web_studies(
 
 
 @tool
-async def get_web_study(title: str) -> WebStudyModel:
+async def search_web_studies_by_date(
+    date_min: str,
+    date_max: str | None = None,
+    limit: int = 100,
+    offset: int = 0
+) -> PaginatedWebStudyModel:
+    """
+    Search IFOP studies for entries whose publication date falls within the 
+    specified date range and optionally match the abstract.
+
+    The search supports filtering by title, abstract, year, and date range.
+
+    Use this tool when the user wants to find IFOP studies by their title and optionally abstract.
+
+    The search filters studies based on their publication dates and optionally abstracts. It can therefore return 
+    multiple studies whose publication dates fall within the specified range.
+
+    Args:
+        date_min: Optional[datetime.date | str]: Optional minimum publication date to filter the studies by.
+        date_max: Optional[datetime.date | str]: Optional maximum publication date to filter the studies by.
+        limit: int: Maximum number of results to return. The maximum allowed value is 100.
+        offset: int: Number of results to skip before starting to collect the result set.
+
+    Returns:
+        A collection of matching IFOP study records. Each result may
+        contain study information returned by the IFOP registry.
+
+    Notes:
+        - The search is case-insensitive and can be a full-text search or a prefix search.
+        - Multiple studies may be returned for similar publication dates.
+        - The search is performed against the study titles, abstracts, and other specified criteria.
+        - An empty or very broad prefix may produce a large number of results.
+    """
+    initial_df = polars.read_parquet(WEB_REGISTRY)
+    str_date = polars.col('date').str
+
+    _date_min = parse_date(date_min)
+    df = initial_df.filter(str_date.to_date() >= _date_min)
+
+    if date_max is not None:
+        _date_max = parse_date(date_max)
+        df = df.filter(str_date.to_date() <= _date_max)
+
+    json_data = json.loads(df.write_json())
+    json_models = [WebStudyModel(**item) for item in json_data]
+    return paginate(df, PaginatedWebStudyModel, json_models, limit=limit, offset=offset)
+
+
+@tool
+async def get_web_study_by_title(title: str) -> WebStudyModel:
     df = polars.read_parquet(WEB_REGISTRY)
     df = df.filter(polars.col('title').str.to_lowercase().eq(title.lower()))
 
+    if df.is_empty():
+        return CallToolResult(
+            content=[
+                TextContent(
+                    type="text",
+                    text=f"Error: No web study found matching the title '{title}'. Available entries might vary."
+                )
+            ],
+            is_error=True
+        )
+
     json_data = json.loads(df.write_json())
     if not json_data:
-        return None
+        return CallToolResult(
+            content=[
+                TextContent(
+                    type="text", text="Error: Failed to process internal JSON payload."
+                )
+            ],
+            is_error=True
+        )
+
+    if len(json_data) > 1:
+        return CallToolResult(
+            content=[
+                TextContent(
+                    type="text",
+                    text=f"Error: Ambiguous request. Found {len(json_data)} matches for title '{title}'. Please refine your query."
+                )
+            ],
+            is_error=True
+        )
+
     return WebStudyModel(**json_data[0])
 
 
@@ -227,3 +307,38 @@ def list_web_studies(limit: int = 100, offset: int = 0) -> ListStudiesModel:
     json_data = json.loads(str_data)
 
     return paginate(initial_df, ListStudiesModel, json_data, limit=limit, offset=offset)
+
+
+@tool
+def number_of_studies() -> int:
+    """
+    Get the total number of available studies.
+
+    Returns:
+        int: The total number of available studies.
+    """
+    initial_df = polars.read_parquet(WEB_REGISTRY)
+    return initial_df.height
+
+
+@tool
+async def list_studies_published_this_year(limit: int = 100, offset: int = 0) -> PaginatedWebStudyModel:
+    """
+    List the studies that were published this year, with pagination support.
+
+    Args:
+        limit (int): The maximum number of studies to return. Defaults to 100.
+        offset (int): The number of studies to skip before starting to collect the result set. Defaults to 0.
+
+    Returns:
+        PaginatedWebStudyModel: The paginated list of studies published this year.
+
+    Notes:
+        - The search is case-insensitive and can be a full-text search or a prefix search.
+        - Multiple studies may be returned for similar publication dates.
+        - The search is performed against the study titles, abstracts, and other specified criteria.
+        - An empty or very broad prefix may produce a large number of results.
+
+    """
+    d = datetime.datetime(datetime.datetime.now().year, 1, 1).date()
+    return await search_web_studies_by_date(date_min=str(d), limit=limit, offset=offset)

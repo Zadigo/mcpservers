@@ -64,8 +64,8 @@ class WebStudyModel(BaseModel):
     @field_validator('pdf_url')
     @classmethod
     def validate_pdf_url(cls, value: str | None):
-        if value is not None and not value.endswith("pdf"):
-            raise ValueError("pdf_url must end with 'pdf'")
+        if value is not None and not value.endswith(("pdf", "pptx", "docx")):
+            raise ValueError("pdf_url must end with 'pdf', 'pptx', or 'docx'")
         return value
 
 

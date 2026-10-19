@@ -2,7 +2,11 @@ import datetime
 
 import pytest
 
-from components.tools.search import search_web_studies
+from components.tools.search import (
+    get_web_study_by_title,
+    list_studies_published_this_year,
+    search_web_studies_by_date,
+)
 
 
 @pytest.mark.parametrize(
@@ -47,7 +51,7 @@ from components.tools.search import search_web_studies
     ]
 )
 async def test_search_studies(testcase, params):
-    result = await search_web_studies(**params)
+    result = await search_web_studies_by_date(**params)
     assert result is not None
 
 
@@ -60,3 +64,13 @@ async def test_search_studies(testcase, params):
 # async def test_read_web_study(title):
 #     result = await read_web_study(title=title, page=5)
 #     assert result is not None
+
+
+async def test_list_studies_published_this_year():
+    result = await list_studies_published_this_year()
+    assert result is not None
+
+
+async def test_get_web_study_by_title():
+    result = await get_web_study_by_title("5ème Vague – Baromètre Mastercard – Digitalisation des TPE")
+    assert result is not None
