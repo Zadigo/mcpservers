@@ -6,12 +6,29 @@ from typing import Any
 
 import httpx2
 import pandas
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from backend.models import ResponseErrorModel
 from utils import DATA_DIR
 
 type TypeDataReturn[T = dict[str, Any]] = T | Sequence[T] | None
+
+
+def api_login[R = BaseModel, L = BaseModel](url: str, credentials: dict[str, Any], login_response: type[R]) -> R:
+    with httpx2.Client() as client:
+        response = client.post(
+            url,
+            json=credentials
+        )
+        response.raise_for_status()
+
+        try:
+            auth_model = login_response(**response.json())
+        except ValidationError as e:
+            raise ValidationError(e)
+        else:
+            return auth_model
+
 
 class BaseRequest[T = BaseModel](ABC):
     base_url: str | None = None

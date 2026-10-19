@@ -13,6 +13,10 @@ BASE_DIR = pathlib.Path(__file__).parent.absolute()
 # DATA_DIR = ENV.path("DATA_DIR") or BASE_DIR / "data"
 DATA_DIR = BASE_DIR / "data"
 
+JSON_REGISTRY = DATA_DIR / "registry.json"
+
+WEB_REGISTRY = DATA_DIR / "web_registry.parquet"
+
 
 logging.basicConfig(level=logging.INFO, stream=sys.stderr)
 

@@ -1,10 +1,10 @@
 import logging
-import os
 import pathlib
 import sys
 
-import dotenv
+# import dotenv
 import redis
+from turboenv.main import TurboEnv
 
 BASE_DIR = pathlib.Path(__file__).parent.absolute()
 
@@ -12,14 +12,19 @@ DATA_DIR = BASE_DIR / "data"
 
 STATIC_DIR = BASE_DIR / "components" / "resources" / "static"
 
-dotenv.load_dotenv(BASE_DIR / ".env")
+# dotenv.load_dotenv(BASE_DIR / ".env")
+
+environ = TurboEnv()
+environ.load_envs('.env')
 
 logging.basicConfig(level=logging.INFO, stream=sys.stderr)
 
 logger = logging.getLogger("freselectedofficials")
 
 def get_redis():
-    redis_url = os.getenv("REDIS", "redis://localhost:6379/0")
+    # redis_url = os.getenv("REDIS", "redis://localhost:6379/0")
+
+    redis_url = environ.string('REDIS', default='redis://localhost:6379/0')
     client = redis.from_url(redis_url)
 
     try:

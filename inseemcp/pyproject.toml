@@ -16,6 +16,7 @@ dependencies = [
     "python-dotenv>=1.2.3",
     "redis>=8.1.0",
     "seaborn>=0.13.2",
+    "turboenv>=0.2.0a2",
 ]
 
 [dependency-groups]

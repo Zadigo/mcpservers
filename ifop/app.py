@@ -20,7 +20,7 @@ from utils import BASE_DIR, logger
 upstream_verifier = JWTVerifier(
     jwks_uri="https://login.example.com/.well-known/jwks.json",
     issuer="https://login.example.com",
-    audience="my-app",
+    audience="ifop",
 )
 
 auth = MultiAuth(
@@ -46,13 +46,6 @@ middleware = ResponseCachingMiddleware(
 )
 
 
-INSTRUCTIONS: str = """
-You are business analyst assistant specializing in French business data. You have access to the INSEE database 
-and can provide insights, analysis, and summaries based on the data available. Your responses should be clear, 
-concise, and tailored to the needs of business analysts seeking information from the INSEE database.
-"""
-
-
 @asynccontextmanager
 async def lifespan(app: FastMCP):
     try:
@@ -66,7 +59,6 @@ async def lifespan(app: FastMCP):
 
 mcp = FastMCP(
     name='IFOP Opinion Analyst Assistant',
-    instructions=INSTRUCTIONS,
     lifespan=lifespan,
     on_duplicate='ignore',
     strict_input_validation=False,
@@ -80,10 +72,10 @@ mcp = FastMCP(
 
 # File catalog
 
-static_dir = BASE_DIR.joinpath('data', 'files')
+static_dir = BASE_DIR.joinpath('static')
 if static_dir.is_dir():
     static_resources = DirectoryResource(
-        uri=AnyUrl("studies://data/files"),
+        uri=AnyUrl("studies://static"),
         path=static_dir,
         name="Dataset Documentation Files",
         description="Contains all the dataset documentation files.",

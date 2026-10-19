@@ -9,7 +9,7 @@ from backend.utils import BaseRequest
 from models.university import PandasUniversityModel
 
 
-def filter_data(request: BaseRequest, name: str | None = None, siren: str | None = None, siret: str | None = None) -> list[dict[str, Any]]:
+def filter_data[T](request: BaseRequest[T], name: str | None = None, siren: str | None = None, siret: str | None = None) -> list[dict[str, Any]]:
     df = request.dataframe
     if name is not None:
         df = df[

@@ -7,6 +7,8 @@ dependencies = [
     "fastmcp[apps]>=4.1.0",
     "nltk>=3.10.3",
     "polars>=2.0.0",
+    "pymupdf>=1.28.2",
+    "pypdf2>=3.0.1",
     "redis>=8.1.0",
     "turboenv>=0.2.0a3",
     "unidecode>=1.4.0",
@@ -20,4 +22,22 @@ dev = [
     "pytest-reportlog>=1.0.0",
     "pytest-timeout>=2.4.0",
     "ruff>=0.17.0",
+]
+
+[tool.coverage.run]
+omit = [
+    "manage.py",
+    "*/migrations/*",
+    "*/__init__.py",
+    "*/typings.py",
+    "*/tests/*"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
 ]
