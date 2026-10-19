@@ -11,9 +11,9 @@ async def test_search_studies():
 @pytest.mark.parametrize(
     "title",
     [
-        ("Enquête sur le pilotage des données RH",)
+        "Enquête sur le pilotage des données RH"
     ]
 )
 async def test_read_web_study(title):
-    result = await read_web_study(title=title)
+    result = await read_web_study(title=title, page=5)
     assert result is not None

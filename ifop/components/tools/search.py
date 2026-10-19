@@ -1,8 +1,10 @@
 import datetime
+import io
 import json
 
 import httpx2
 import polars
+import pymupdf
 from fastmcp.tools import tool
 from mcp.types import TextContent
 
@@ -22,11 +24,11 @@ def paginate(items: list[WebStudyModel], limit: int = 100, offset: int = 0) -> P
     )
 
 
-async def load_pdf(url: str) -> bytes:
+async def load_pdf(url: str) -> io.BytesIO:
     async with httpx2.AsyncClient() as client:
-        response = await client.get(url)
+        response = await client.get(url, headers={'content-type': 'application/pdf'})
         response.raise_for_status()
-        return response.content
+        return io.BytesIO(response.content)
 
 
 @tool
@@ -67,16 +69,47 @@ async def search_web_studies(
     return paginate(json_models, limit=limit, offset=offset)
 
 
+# @tool
+# async def analyze_web_study(title: str) -> TextContent:
+#     df = polars.read_parquet(WEB_REGISTRY)
+#     df = df.filter(polars.col('title').str.to_lowercase().eq(title.lower()))
+
+#     url = df.select(polars.col('pdf_url')).to_series()[0]
+#     pdf_content = await load_pdf(url)
+
+#     reader = PdfReader(pdf_content)
+#     return WebStudyInfoModel(
+#         number_of_pages=reader.getNumPages()
+#     )
+
+
 @tool
-async def read_web_study(title: str) -> TextContent:
+async def read_web_study(title: str, page: int = 0) -> TextContent:
     df = polars.read_parquet(WEB_REGISTRY)
     df = df.filter(polars.col('title').str.to_lowercase().eq(title.lower()))
 
     url = df.select(polars.col('pdf_url')).to_series()[0]
     pdf_content = await load_pdf(url)
 
+    # PyPDF 2
+    # reader = PdfReader(pdf_content)
+    # text = ""
+
+    # if 0 <= page < len(reader.pages):
+    #     text += reader.pages[page].extract_text() or ""
+
+    # pymupdf
+    buffer = io.BytesIO()
+    reader = pymupdf.open(stream=pdf_content)
+    for item in reader:
+        text = item.get_text().encode("utf8")
+        buffer.write(text)
+
+    buffer.seek(0)
+
     # Start a background task to save the PDF to S3
-    return TextContent(text=pdf_content)
+
+    return TextContent(text=buffer.read())
 
 
 @tool
@@ -93,8 +126,10 @@ async def get_web_study(title: str) -> WebStudyModel:
 @tool
 async def get_study(title: str, author: str | None = None, description: str | None = None, year: int | None = None) -> list[WebStudyModel]:
     df = polars.read_json(JSON_REGISTRY)
-    df = df.filter(polars.col('title').str.to_lowercase().eq(title.lower()) |
-                   polars.col('title').str.to_lowercase().str.contains(title.lower()))
+    df = df.filter(
+        polars.col('title').str.to_lowercase().eq(title.lower()) |
+        polars.col('title').str.to_lowercase().str.contains(title.lower())
+    )
 
     def parse_year(date_str: str) -> int:
         return datetime.datetime.strptime(date_str, "%Y-%m-%d").year
@@ -102,12 +137,16 @@ async def get_study(title: str, author: str | None = None, description: str | No
     df['year'] = df['date'].map_elements(parse_year)
 
     if author is not None:
-        df = df.filter(polars.col('author').str.to_lowercase().eq(
-            author.lower()))
+        df = df.filter(
+            polars.col('author').str.to_lowercase().eq(author.lower())
+        )
 
     if description is not None:
-        df = df.filter(polars.col('description').str.to_lowercase().eq(description.lower()) |
-                       polars.col('description').str.to_lowercase().str.contains(description.lower()))
+        df = df.filter(
+            polars.col('description').str.to_lowercase().eq(description.lower()) |
+            polars.col('description').str.to_lowercase(
+            ).str.contains(description.lower())
+        )
 
     if year is not None:
         df = df.filter(polars.col('year') == year)
@@ -115,4 +154,4 @@ async def get_study(title: str, author: str | None = None, description: str | No
     str_data = df.write_json()
     json_data = json.loads(str_data)
 
-    # return [StudyModel(**item) for item in json_data]
+    return [WebStudyModel(**item) for item in json_data]

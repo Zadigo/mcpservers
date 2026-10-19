@@ -47,3 +47,7 @@ class PaginatedWebStudyModel(BaseModel):
     total: int = Field(0)
     limit: int = Field(100, le=100)
     offset: int = Field(0, ge=0)
+
+
+class WebStudyInfoModel(BaseModel):
+    number_of_pages: int = Field(0)
