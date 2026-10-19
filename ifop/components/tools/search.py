@@ -214,6 +214,28 @@ async def search_web_studies_by_date(
 
 @tool
 async def get_web_study_by_title(title: str) -> WebStudyModel:
+    """
+    Retrieve a web study by its title.
+
+    IMPORTANT: If you need to expand the search beyond the current title,
+    use the "search_web_studies_by_title" which can help you use the abstract
+    and other relevant fields to perform a more comprehensive search. Resort
+    to this when you need to encourage finding studies based off some possible 
+    keywords or partial information.
+
+    Args:
+        title: str: The title of the web study to retrieve.
+
+    Returns:
+        WebStudyModel: The web study matching the given title.
+
+    Notes:
+        - The search is case-insensitive.
+        - If multiple studies match the title, an error is returned indicating ambiguity.
+        - If no study matches the title, an error is returned indicating that no study was found.
+        - When the prompt is ambiguous, ask for the query to be narrowed down to refine the results.
+        - Encourage using dates, years, or other specific details to narrow down the search results.
+    """
     df = polars.read_parquet(WEB_REGISTRY)
     df = df.filter(polars.col('title').str.to_lowercase().eq(title.lower()))
 
@@ -326,18 +348,22 @@ async def list_studies_published_this_year(limit: int = 100, offset: int = 0) ->
     """
     List the studies that were published this year, with pagination support.
 
+    IMPORTANT: Use this this tool only when looking to find studies published in the current year.
+    If the prompt requires additional information beyond the current year's studies, consider using other search 
+    tools like the "search_web_studies_by_title" which allows searching for studies using titles or abstracts.
+
+    ### Notes
+        - The search is case-insensitive and can be a full-text search or a prefix search.
+        - Multiple studies may be returned for similar publication dates.
+        - The search is performed against the study titles, abstracts, and other specified criteria.
+        - An empty or very broad prefix may produce a large number of results.
+
     Args:
         limit (int): The maximum number of studies to return. Defaults to 100.
         offset (int): The number of studies to skip before starting to collect the result set. Defaults to 0.
 
     Returns:
         PaginatedWebStudyModel: The paginated list of studies published this year.
-
-    Notes:
-        - The search is case-insensitive and can be a full-text search or a prefix search.
-        - Multiple studies may be returned for similar publication dates.
-        - The search is performed against the study titles, abstracts, and other specified criteria.
-        - An empty or very broad prefix may produce a large number of results.
 
     """
     d = datetime.datetime(datetime.datetime.now().year, 1, 1).date()
