@@ -9,17 +9,15 @@ import pandas
 from pydantic import BaseModel, ValidationError
 
 from backend.models import ResponseErrorModel
+from typings import TypeDataReturn
 from utils import DATA_DIR
 
-type TypeDataReturn[T = dict[str, Any]] = T | Sequence[T] | None
 
-
-def api_login[R = BaseModel, L = BaseModel](url: str, credentials: dict[str, Any], login_response: type[R]) -> R:
+def api_login[R = BaseModel, L = BaseModel](
+    url: str, credentials: dict[str, Any], login_response: type[R]
+) -> R:
     with httpx2.Client() as client:
-        response = client.post(
-            url,
-            json=credentials
-        )
+        response = client.post(url, json=credentials)
         response.raise_for_status()
 
         try:
@@ -32,26 +30,26 @@ def api_login[R = BaseModel, L = BaseModel](url: str, credentials: dict[str, Any
 
 class BaseRequest[T = BaseModel](ABC):
     base_url: str | None = None
-    cache_key: str = 'inseemcp:{value}'
+    cache_key: str = "inseemcp:{value}"
     error: ResponseErrorModel | None = None
     _cached_response: httpx2.Response | None = None
     model: type[T] | None = None
 
     def __init__(self) -> None:
         self.headers: dict[str, str] = {
-            'Accept': 'application/json',
-            'Content-Type': 'application/json',
+            "Accept": "application/json",
+            "Content-Type": "application/json",
         }
 
     @property
     def url(self):
-        return '' if self.base_url is None else self.base_url
+        return "" if self.base_url is None else self.base_url
 
     @property
     def dataframe(self):
         if self._cached_response is None:
             return pandas.DataFrame()
-        
+
         cleaned_data = self.clean(self._cached_response.json())
         return pandas.DataFrame(cleaned_data)
 
@@ -66,20 +64,24 @@ class BaseRequest[T = BaseModel](ABC):
         """
         return data
 
-    async def __call__(self, headers: dict[str, str] | None = None, query: BaseModel | None = None) -> TypeDataReturn:
+    async def __call__(
+        self, headers: dict[str, str] | None = None, query: BaseModel | None = None
+    ) -> TypeDataReturn:
         self.headers = headers or {} | self.headers
 
-        if self.url == '':
-            raise ValueError('The url does not have a valid format')
+        if self.url == "":
+            raise ValueError("The url does not have a valid format")
 
         async with httpx2.AsyncClient() as client:
             params = query.model_dump(exclude_none=True) if query is not None else None
-            response = await client.get(self.url, headers=self.headers, params=params, timeout=30)
+            response = await client.get(
+                self.url, headers=self.headers, params=params, timeout=30
+            )
             if response.status_code == 404:
                 self.error = ResponseErrorModel(
                     status_code=response.status_code,
                     content="The requested resource was not found",
-                    json_content=response.json()
+                    json_content=response.json(),
                 )
                 return
 
@@ -87,14 +89,16 @@ class BaseRequest[T = BaseModel](ABC):
                 self.error = ResponseErrorModel(
                     status_code=response.status_code,
                     content=response.text,
-                    json_content=response.json()
+                    json_content=response.json(),
                 )
                 return
 
             self._cached_response = response
             return self.clean(self._cached_response.json())
 
-    def get_model(self, data: dict[str, Any] | Sequence[dict[str, Any]] | None) -> T | Sequence[T] | None:
+    def get_model(
+        self, data: dict[str, Any] | Sequence[dict[str, Any]] | None
+    ) -> T | Sequence[T] | None:
         """Convert the raw data into the specified model(s).
 
         Args:
@@ -105,11 +109,11 @@ class BaseRequest[T = BaseModel](ABC):
         """
         if data is None:
             return None
-        
+
         if self.model is not None:
             if isinstance(data, list):
                 return [self.model(**item) for item in data]
-            
+
             if isinstance(data, dict):
                 return self.model(**data)
         return None
@@ -121,5 +125,5 @@ class FileDownloadMixin[T = Sequence[dict[str, Any]]]:
         timestamp = datetime.datetime.now(tz=datetime.UTC).timestamp()
         filepath = DATA_DIR.joinpath(f"lawyers__{filename}__{timestamp}")
 
-        df = pandas.DataFrame(data) # pyright: ignore[reportArgumentType]
+        df = pandas.DataFrame(data)  # pyright: ignore[reportArgumentType]
         df.to_parquet(filepath, index=False)

@@ -1,6 +1,7 @@
-from backend.utils import BaseRequest, TypeDataReturn
+from backend._universities.models import UniversityModel
+from backend._universities.utils import BaseRequest
 from models.inpi import InpiQueryModel, InpiSearchEnterpriseModel
-from models.university import UniversityModel
+from typings import TypeDataReturn
 from utils import environ
 
 

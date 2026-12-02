@@ -1,7 +1,7 @@
 import pytest
 
+from backend._bodacc.models import BodaccQuery
 from backend._bodacc.utils import BodaccRequest
-from models.queries import BodaccQuery
 
 
 @pytest.mark.e2e
