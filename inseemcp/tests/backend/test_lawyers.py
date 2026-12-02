@@ -11,7 +11,7 @@ def instance():
 def test_file_queryset(instance):
     df = instance.load_cache()
     assert df is not None
-    assert not df.empty
+    assert not df.is_empty()
 
 
 def test_get_by_siren(instance):
