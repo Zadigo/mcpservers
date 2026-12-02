@@ -28,13 +28,15 @@ async def get_siret(siret: str, date: str | None = None):
         siret (str): The SIRET number to search for.
         date (str | None): The date of the SIRET number to search for.
     """
-    instance = Requester(single_search=True, param='siret')
+    instance = Requester(single_search=True, param="siret")
     await instance(SearchModel(date=date), url_param=siret)
     return select_response(instance)
 
 
 @tool
-async def search_establishments_name_startswith(name: str, postal_code: str | None = None):
+async def search_establishments_name_startswith(
+    name: str, postal_code: str | None = None
+):
     """
     Search INSEE enterprise data for establishments whose associated
     legal unit denomination starts with the specified text.
@@ -64,12 +66,16 @@ async def search_establishments_name_startswith(name: str, postal_code: str | No
         - An empty or very broad prefix may produce a large number of
           results.
     """
-    instance = Requester(single_search=False, param='siret')
+    instance = Requester(single_search=False, param="siret")
 
     str_query = wild_card(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, name)
 
     if postal_code is not None:
-        str_query = join_operator('AND', str_query, wild_card(BusinessColumnEnum.CODE_POSTAL_ETABLISSEMENT, postal_code))
+        str_query = join_operator(
+            "AND",
+            str_query,
+            wild_card(BusinessColumnEnum.CODE_POSTAL_ETABLISSEMENT, postal_code),
+        )
 
     query = MultiCriteriaSearchModel(q=str_query)
 
@@ -78,15 +84,17 @@ async def search_establishments_name_startswith(name: str, postal_code: str | No
 
 
 @tool
-async def search_establishments_by_code_naf(code_naf: str, postal_code: str | None = None, offset: int = 0):
+async def search_establishments_by_code_naf(
+    code_naf: str, postal_code: str | None = None, offset: int = 0
+):
     """
     Search INSEE enterprise data for establishments associated with a specific NAF code.
 
-    A NAF code (Nomenclature d'Activités Française) represents the primary business activity of 
+    A NAF code (Nomenclature d'Activités Française) represents the primary business activity of
     a legal unit. This tool allows users to find establishments based on their associated NAF code.
 
-    The NAF code is a 6-character alphanumeric code that classifies the primary 
-    business activity of a legal unit. For example "62.01Z" represents computer 
+    The NAF code is a 6-character alphanumeric code that classifies the primary
+    business activity of a legal unit. For example "62.01Z" represents computer
     programming activities.
 
     INSEE assigns each French commune a 5-character code (generally 2 digits for the department and 3 digits for the commune).
@@ -109,12 +117,20 @@ async def search_establishments_by_code_naf(code_naf: str, postal_code: str | No
         contain establishment and legal-unit information returned by the
         INSEE API.
     """
-    instance = Requester(single_search=False, param='siret')
+    instance = Requester(single_search=False, param="siret")
 
-    str_query = key_value_pair(BusinessColumnEnum.ACTIVITE_PRINCIPALE_NAF25_ETABLISSEMENT, code_naf, quote_value=True)
+    str_query = key_value_pair(
+        BusinessColumnEnum.ACTIVITE_PRINCIPALE_NAF25_ETABLISSEMENT,
+        code_naf,
+        quote_value=True,
+    )
 
     if postal_code is not None:
-        str_query = join_operator('AND', str_query, wild_card(BusinessColumnEnum.CODE_POSTAL_ETABLISSEMENT, postal_code))
+        str_query = join_operator(
+            "AND",
+            str_query,
+            wild_card(BusinessColumnEnum.CODE_POSTAL_ETABLISSEMENT, postal_code),
+        )
 
     query = MultiCriteriaSearchModel(q=str_query, debut=offset, nombre=20)
 
@@ -135,13 +151,12 @@ async def paginate_establishments(siren: str):
     """
     from app import mcp
 
-
     job_id: str = secrets.token_hex(16)
     cache_key: str = f"inseemcp:{job_id}"
 
     redis_client = get_redis()
 
-    instance = Requester(single_search=False, param='siret')
+    instance = Requester(single_search=False, param="siret")
     async with Client(mcp, mode="auto") as client:
         # Initial query to get the first page of results
         str_query = key_value_pair(BusinessColumnEnum.SIREN, siren)
@@ -156,12 +171,20 @@ async def paginate_establishments(siren: str):
 
             while current_offset < number_of_pages * 20:
                 str_query = key_value_pair(BusinessColumnEnum.SIREN, siren)
-                query = MultiCriteriaSearchModel(q=str_query, debut=current_offset, nombre=20)
+                query = MultiCriteriaSearchModel(
+                    q=str_query, debut=current_offset, nombre=20
+                )
                 await instance(query)
 
                 # Push the results of each page to the Redis list
                 other_responses = BaseResponseModel(**instance._cached_response.json())
-                redis_client.lpush(cache_key, [json.dumps(item.model_dump(mode='json')) for item in other_responses.etablissements]) # pyright: ignore[reportArgumentType]
+                redis_client.lpush(
+                    cache_key,
+                    [
+                        json.dumps(item.model_dump(mode="json"))
+                        for item in other_responses.etablissements
+                    ],
+                )  # pyright: ignore[reportArgumentType]
 
                 current_offset += 20
                 await asyncio.sleep(5)
@@ -170,18 +193,14 @@ async def paginate_establishments(siren: str):
         while redis_client.llen(cache_key) > 0:
             page_content = redis_client.rpop(cache_key)
             if page_content:
-                results.extend(json.loads(page_content)) # pyright: ignore[reportArgumentType]
+                results.extend(json.loads(page_content))  # pyright: ignore[reportArgumentType]
 
-    fullpath = pathlib.Path(f'./tmp/establishments_{job_id}.json')
-    async with aiofile.async_open(fullpath, 'w') as f:
+    fullpath = pathlib.Path(f"./tmp/establishments_{job_id}.json")
+    async with aiofile.async_open(fullpath, "w") as f:
         await f.write(json.dumps(results))
 
         redis_client.delete(cache_key)
-        async with aiofile.async_open(fullpath, 'rb') as f:
+        async with aiofile.async_open(fullpath, "rb") as f:
             data = await f.read()
-            
-            return File(
-                path=fullpath, 
-                data=data, 
-                format='json'
-            )
+
+            return File(path=fullpath, data=data, format="json")
