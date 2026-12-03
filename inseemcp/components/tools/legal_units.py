@@ -9,7 +9,7 @@ from backend._insee.query import (
     key_value_pair,
     wild_card,
 )
-from backend.simple_requester import (
+from backend._insee.utils import (
     MultiCriteriaSearchModel,
     Requester,
     SearchModel,

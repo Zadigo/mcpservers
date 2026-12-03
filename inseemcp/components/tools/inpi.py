@@ -1,3 +1,4 @@
+import json
 from collections.abc import Sequence
 
 from fastmcp.tools import tool
@@ -36,7 +37,7 @@ async def search_inpi_database_by_siren(
         )
 
         db.set(storage_key, response.token)
-        db.set("mcpservers:insee_cache", response.model_dump())
+        db.set("mcpservers:insee_cache", json.dumps(response.model_dump()).encode())
 
     instance = InpiRequest()
     query = InpiQueryModel(

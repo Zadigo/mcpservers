@@ -22,8 +22,6 @@ logging.basicConfig(level=logging.INFO, stream=sys.stderr)
 logger = logging.getLogger("freselectedofficials")
 
 def get_redis():
-    # redis_url = os.getenv("REDIS", "redis://localhost:6379/0")
-
     redis_url = environ.string('REDIS', default='redis://localhost:6379/0')
     client = redis.from_url(redis_url)
 
