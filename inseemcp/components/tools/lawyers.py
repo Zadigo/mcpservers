@@ -2,12 +2,12 @@ from collections.abc import Sequence
 
 from fastmcp.tools import tool
 
-from backend._lawyers.models import LawyersModel
+from backend._lawyers.models import FrenchLawyerModel
 from backend._lawyers.utils import FileQueryset
 
 
 @tool
-def get_lawyers_by_siret(siret: str) -> Sequence[LawyersModel]:
+def get_lawyers_by_siret(siret: str) -> Sequence[FrenchLawyerModel]:
     """
     This is a supporting tool which role is to add additional context to the
     main establishment and legal unit tools.
@@ -31,7 +31,7 @@ def get_lawyers_by_siret(siret: str) -> Sequence[LawyersModel]:
 
 
 @tool
-def get_lawyers_by_siren(siren: str) -> Sequence[LawyersModel]:
+def get_lawyers_by_siren(siren: str) -> Sequence[FrenchLawyerModel]:
     """
     This is a supporting tool which role is to add additional context to the
     main establishment and legal unit tools.

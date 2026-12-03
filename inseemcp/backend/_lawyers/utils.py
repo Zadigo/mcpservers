@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 import polars
 
-from backend._lawyers.models import LawyersModel
+from backend._lawyers.models import FrenchLawyerModel
 from utils import DATA_DIR
 
 
@@ -15,19 +15,19 @@ class FileQueryset:
         if not self.file_path.exists():
             raise FileNotFoundError(f"File not found: {self.file_path}")
 
-    def _iterables(self, df: polars.DataFrame) -> Sequence[LawyersModel]:
+    def _iterables(self, df: polars.DataFrame) -> Sequence[FrenchLawyerModel]:
         json_data = df.write_json()
-        return [LawyersModel(**row) for row in json.loads(json_data)]
+        return [FrenchLawyerModel(**row) for row in json.loads(json_data)]
 
     def load_cache(self) -> polars.DataFrame:
         return polars.read_parquet(self.file_path)
 
-    def get_by_siret(self, siret: str) -> Sequence[LawyersModel]:
+    def get_by_siret(self, siret: str) -> Sequence[FrenchLawyerModel]:
         df = self.load_cache()
-        df = df.filter(polars.col("cb_siret_siren") == siret)
+        df = df.filter(polars.col("office_siren") == siret)
         return self._iterables(df)
 
-    def get_by_siren(self, siren: str) -> Sequence[LawyersModel]:
+    def get_by_siren(self, siren: str) -> Sequence[FrenchLawyerModel]:
         df = self.load_cache()
-        df = df.filter(polars.col("cb_siret_siren") == siren)
+        df = df.filter(polars.col("office_siren") == siren)
         return self._iterables(df)

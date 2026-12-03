@@ -1,4 +1,5 @@
 import json
+from typing import Any
 from unittest.mock import MagicMock, Mock, PropertyMock, patch
 
 import aiofiles
@@ -59,7 +60,7 @@ async def json_bodacc():
 
 
 @pytest.fixture
-async def json_universities():
+async def json_universities() -> list[dict[str, Any]]:
     async with aiofiles.open(
         BASE_DIR / "tests" / "example_universities.json", mode="r"
     ) as f:

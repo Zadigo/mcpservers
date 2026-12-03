@@ -3,7 +3,6 @@ name = "inseemcp"
 version = "0.1.0a2"
 requires-python = ">=3.14"
 dependencies = [
-    "aiofile>=3.12.3",
     "aiofiles>=25.1.0",
     "fastmcp[apps]>=4.0.1",
     "fastparquet>=2026.5.0",
@@ -31,9 +30,13 @@ dev = [
 ]
 
 [tool.pyright]
-typeCheckingMode = "basic"
+typeCheckingMode = "standard"
 reportMissingImports = true
 reportUntypedBaseClass = true
+reportUnawaitedCoroutine = true
+reportMissingSuperCall = true
+reportMissingParameterType = true
+reportMissingReturnType = true
 
 [tool.pytest]
 testpaths = ["tests"]
