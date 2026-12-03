@@ -18,9 +18,9 @@ class SearchModel(pydantic.BaseModel):
 class BasePostBody(pydantic.BaseModel):
     siren: list[str] = pydantic.Field(default_factory=list)
     champs: list[str] = pydantic.Field(default_factory=list)
-    nombre: int = pydantic.Field(20)
-    curseur: str = pydantic.Field("")
-    afficherScore: bool = pydantic.Field(False)
+    nombre: int = pydantic.Field(default=20)
+    curseur: str | None = pydantic.Field(default=None)
+    afficherScore: bool = pydantic.Field(default=False)
 
 
 class UniteLegalPostBody(BasePostBody):
@@ -73,7 +73,7 @@ class EtablissementsPostBody(BasePostBody):
         default_factory=list
     )
     codePostalEtablissement: list[str] = pydantic.Field(default_factory=list)
-    etablissementSiege: bool = pydantic.Field(True)
+    etablissementSiege: bool = pydantic.Field(default=True)
     dateDernierTraitementEtablissement: PeriodeDateTime | None = None
 
 

@@ -15,7 +15,9 @@ class SingleItem[T](BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     item: T = Field(..., alias="item", description="The legal unit")
-    score: float = Field(..., alias="score", description="Relevance score")
+    score: float | None = Field(
+        default=None, alias="score", description="Relevance score"
+    )
 
 
 class MultipleItemsResponse[T](BaseModel):

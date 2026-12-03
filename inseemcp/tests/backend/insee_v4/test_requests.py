@@ -3,7 +3,11 @@ import asyncio
 import pytest
 
 from backend._insee_v4.models import Etablissement, UniteLegale
-from backend._insee_v4.utils import Requester
+from backend._insee_v4.utils import (
+    EtablissementsPostBody,
+    MultipleItemsResponse,
+    Requester,
+)
 
 
 @pytest.mark.e2e
@@ -50,3 +54,9 @@ async def test_request_etablissements_single_search(siren: str):
     assert model is not None
     assert isinstance(model, Etablissement)
     await asyncio.sleep(5)
+
+
+async def test_request_multiple_etablissements():
+    instance = Requester("etablissements")
+    models = await instance(search=EtablissementsPostBody(siren=["824644587"]))
+    assert isinstance(models, MultipleItemsResponse)
