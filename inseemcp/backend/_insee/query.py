@@ -44,8 +44,18 @@ def wild_card(key: BusinessColumnEnum, value: str | None = None, quote_value: bo
         if value.startswith('period'):
             raise ValueError("Wildcard value cannot start with 'period'")
 
-        if 'AND' in value or 'OR' in value:
-            raise ValueError("Wildcard value cannot contain 'AND' or 'OR'")
+        # if 'AND' in value or 'OR' in value:
+        #     raise ValueError("Wildcard value cannot contain 'AND' or 'OR'")
+
+        logic = [
+            value.endswith(' AND'),
+            value.startswith('AND '),
+            value.endswith(' OR'),
+            value.startswith('OR ')
+        ]
+
+        if any(logic):
+            raise ValueError("Wildcard value cannot contain AND/OR")
 
     result = key_value_pair(key.value, value, quote_value=quote_value)
     if result is not None:

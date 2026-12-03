@@ -157,7 +157,7 @@ async def paginate_establishments(siren: str):
     redis_client = get_redis()
 
     instance = Requester(single_search=False, param="siret")
-    async with Client(mcp, mode="auto") as client:
+    async with Client(mcp, mode="auto") as _:
         # Initial query to get the first page of results
         str_query = key_value_pair(BusinessColumnEnum.SIREN, siren)
         query = MultiCriteriaSearchModel(q=str_query, debut=0, nombre=20)

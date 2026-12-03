@@ -27,21 +27,18 @@ class TestEstablishmentsTools:
         assert result is not None
 
     async def test_search_establishments_name_startswith(self):
-        result = await search_establishments_name_startswith(name="Insee")
+        result = await search_establishments_name_startswith(name="MARANDON")
         assert result is not None
-
 
     async def test_search_establishments_by_code_naf(self):
         result = await search_establishments_by_code_naf(code_naf="62.01Z")
         assert result is not None
 
 
-
 @pytest.mark.e2e
 class TestLegalUnits:
     def test_get_siren(self):
         pass
-
 
     async def test_search_legal_units_by_siren_prefix(self):
         pass

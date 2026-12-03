@@ -50,10 +50,25 @@ def test_key_value_pair():
     [
         ("value*", "denominationUniteLegale:value*"),
         ("value", "denominationUniteLegale:value*"),
+        ("MARANDONA", "denominationUniteLegale:MARANDONA*"),
+        ("MARAND", "denominationUniteLegale:MARAND*"),
+        ("ANDY", "denominationUniteLegale:ANDY*"),
+        ("MARORA", "denominationUniteLegale:MARORA*"),
+        ("ORNIKAR", "denominationUniteLegale:ORNIKAR*"),
+        ("PARLOR", "denominationUniteLegale:PARLOR*"),
+        ("lucie AND", None),
+        ("AND lucie", None),
+        (" ", "denominationUniteLegale:*"),
     ],
 )
-def test_wild_card(input, expected):
-    assert wild_card(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, input) == expected
+def test_wild_card(input: str, expected: str | None):
+    if expected is not None:
+        assert (
+            wild_card(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, input) == expected
+        )
+    else:
+        with pytest.raises(ValueError):
+            wild_card(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, input)
 
 
 def test_inversion():
