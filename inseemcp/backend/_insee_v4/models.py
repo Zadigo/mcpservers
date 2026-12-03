@@ -11,20 +11,20 @@ class Pagination(BaseModel):
     curseur_suivant: str = Field("", alias="curseurSuivant", description="Next cursor")
 
 
-class SingleItem(BaseModel):
+class SingleItem[T](BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    item: UniteLegale = Field(..., alias="item", description="The legal unit")
+    item: T = Field(..., alias="item", description="The legal unit")
     score: float = Field(..., alias="score", description="Relevance score")
 
 
-class MultipleItemsResponse(BaseModel):
+class MultipleItemsResponse[T](BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
     pagination: Pagination = Field(
         ..., alias="pagination", description="Pagination info"
     )
-    items: list[SingleItem] = Field(
+    items: list[SingleItem[T]] = Field(
         default_factory=list, alias="items", description="List of items"
     )
 
@@ -194,150 +194,121 @@ class UniteLegale(BaseModel):
 # #####
 
 
-class PeriodeDate(BaseModel):
-    """Represents a date range (debut/fin) for historized fields."""
-
-    model_config = ConfigDict(populate_by_name=True)
-
-    debut: date | None = Field(
-        None, alias="debut", description="Start date of the period."
-    )
-    fin: date | None = Field(None, alias="fin", description="End date of the period.")
-
-
-class PeriodeDateTime(BaseModel):
-    """Represents a datetime range (debut/fin) for the last processing date."""
-
-    model_config = ConfigDict(populate_by_name=True)
-
-    debut: datetime | None = Field(
-        None, alias="debut", description="Start timestamp of the period."
-    )
-    fin: datetime | None = Field(
-        None, alias="fin", description="End timestamp of the period."
-    )
-
-
 class Etablissement(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 
-    siren: list[str] | None = Field(
+    siren: str | None = Field(
         None,
         alias="siren",
         description="Siren number of the legal unit (entreprise) to which the establishment belongs. A 9-digit identifier.",
     )
-    nic: list[str] | None = Field(
-        None,
-        alias="nic",
-        description="NIC of the establishment. A 5-digit identifier.",
-    )
-    siret: list[str] | None = Field(
+    # nic: str | None = Field(
+    #     None,
+    #     alias="nic",
+    #     description="NIC of the establishment. A 5-digit identifier.",
+    # )
+    siret: str | None = Field(
         None,
         alias="siret",
         description="Siret number of the establishment. A 14-digit identifier formed by concatenating the Siren (9 digits) and the NIC (5 digits).",
     )
-    activite_principale_etablissement: list[str] | None = Field(
+    activite_principale_etablissement: str | None = Field(
         None,
         alias="activitePrincipaleEtablissement",
         description="Principal activity (APE code) of the establishment. A code of 4 digits plus 1 letter, extracted from the French NAF (Nomenclature d'Activités Française).",
     )
-    etat_etablissement: list[str] | None = Field(
+    etat_etablissement: str | None = Field(
         None,
         alias="etatEtablissement",
         description="Administrative state of the establishment. Typically 'A' (active) or 'C' (ceased).",
     )
-    statut_diffusion_etablissement: list[str] | None = Field(
+    statut_diffusion_etablissement: str | None = Field(
         None,
         alias="statutDiffusionEtablissement",
         description="Diffusion status of the establishment. 'O' indicates the establishment is publicly diffusable.",
     )
-    date_creation_etablissement: PeriodeDate | None = Field(
+    date_creation_etablissement: str | None = Field(
         None,
         alias="dateCreationEtablissement",
         description="Date of creation of the establishment, provided as a period (debut/fin).",
     )
-    appellations_etablissement: list[str] | None = Field(
+    # appellations_etablissement: str | None = Field(
+    #     None,
+    #     alias="appellationsEtablissement",
+    #     description="Trade names or appellations associated with the establishment.",
+    # )
+    # complement_adresse_etablissement: str | None = Field(
+    #     None,
+    #     alias="complementAdresseEtablissement",
+    #     description="Additional address information for the establishment (e.g., building, floor, or distribution speciale).",
+    # )
+    # numero_voie_etablissement: str | None = Field(
+    #     None,
+    #     alias="numeroVoieEtablissement",
+    #     description="Street number of the establishment's address. If multiple numbers are indicated (e.g., 5-7), the first number is recorded here.",
+    # )
+    # indice_repetition_etablissement: str | None = Field(
+    #     None,
+    #     alias="indiceRepetitionEtablissement",
+    #     description="Repetition index in the street for the establishment's address (e.g., BIS, TER). Optional and associated with the street number.",
+    # )
+    # numero_voie_fin_etablissement: str | None = Field(
+    #     None,
+    #     alias="numeroVoieFinEtablissement",
+    #     description="End street number for the establishment's address, used when an address spans a range of numbers.",
+    # )
+    # type_voie_etablissement: str | None = Field(
+    #     None,
+    #     alias="typeVoieEtablissement",
+    #     description="Type of street (e.g., RUE, AVENUE, BOULEVARD) for the establishment's address.",
+    # )
+    # libelle_voie_etablissement: str | None = Field(
+    #     None,
+    #     alias="libelleVoieEtablissement",
+    #     description="Label (name) of the street for the establishment's address.",
+    # )
+    # libelle_commune_etablissement: str | None = Field(
+    #     None,
+    #     alias="libelleCommuneEtablissement",
+    #     description="Label of the commune (municipality) for the establishment's address.",
+    # )
+    # libelle_pays_etranger_etablissement: str | None = Field(
+    #     None,
+    #     alias="libellePaysEtrangerEtablissement",
+    #     description="Label of the foreign country for the establishment's address, if located outside France.",
+    # )
+    # code_officiel_geographique_etablissement: str | None = Field(
+    #     None,
+    #     alias="codeOfficielGeographiqueEtablissement",
+    #     description="Official geographic code (COG) of the commune for the establishment's address, as defined by INSEE.",
+    # )
+    # code_postal_etablissement: str | None = Field(
+    #     None,
+    #     alias="codePostalEtablissement",
+    #     description="Postal code of the establishment's address.",
+    # )
+    nom_commercial_etablissement: str | None = Field(
         None,
-        alias="appellationsEtablissement",
-        description="Trade names or appellations associated with the establishment.",
-    )
-    complement_adresse_etablissement: list[str] | None = Field(
-        None,
-        alias="complementAdresseEtablissement",
-        description="Additional address information for the establishment (e.g., building, floor, or distribution speciale).",
-    )
-    numero_voie_etablissement: list[str] | None = Field(
-        None,
-        alias="numeroVoieEtablissement",
-        description="Street number of the establishment's address. If multiple numbers are indicated (e.g., 5-7), the first number is recorded here.",
-    )
-    indice_repetition_etablissement: list[str] | None = Field(
-        None,
-        alias="indiceRepetitionEtablissement",
-        description="Repetition index in the street for the establishment's address (e.g., BIS, TER). Optional and associated with the street number.",
-    )
-    numero_voie_fin_etablissement: list[str] | None = Field(
-        None,
-        alias="numeroVoieFinEtablissement",
-        description="End street number for the establishment's address, used when an address spans a range of numbers.",
-    )
-    type_voie_etablissement: list[str] | None = Field(
-        None,
-        alias="typeVoieEtablissement",
-        description="Type of street (e.g., RUE, AVENUE, BOULEVARD) for the establishment's address.",
-    )
-    libelle_voie_etablissement: list[str] | None = Field(
-        None,
-        alias="libelleVoieEtablissement",
-        description="Label (name) of the street for the establishment's address.",
-    )
-    libelle_commune_etablissement: list[str] | None = Field(
-        None,
-        alias="libelleCommuneEtablissement",
-        description="Label of the commune (municipality) for the establishment's address.",
-    )
-    libelle_pays_etranger_etablissement: list[str] | None = Field(
-        None,
-        alias="libellePaysEtrangerEtablissement",
-        description="Label of the foreign country for the establishment's address, if located outside France.",
-    )
-    code_officiel_geographique_etablissement: list[str] | None = Field(
-        None,
-        alias="codeOfficielGeographiqueEtablissement",
-        description="Official geographic code (COG) of the commune for the establishment's address, as defined by INSEE.",
-    )
-    code_postal_etablissement: str | None = Field(
-        None,
-        alias="codePostalEtablissement",
-        description="Postal code of the establishment's address.",
+        alias="nomCommercialEtablissement",
+        description="Commercial name of the establishment.",
     )
     etablissement_siege: bool | None = Field(
         None,
         alias="etablissementSiege",
         description="Indicator specifying whether the Siret is that of the head office (siège) or not.",
     )
-    date_dernier_traitement_etablissement: PeriodeDateTime | None = Field(
+    date_dernier_traitement_etablissement: str | None = Field(
         None,
         alias="dateDernierTraitementEtablissement",
         description="Date of the last update made to the Sirene directory for this establishment, provided as a period (debut/fin). Format: YYYY-MM-DDTHH:MM:SS.",
     )
-    champs: list[str] | None = Field(
+    nomenclature_activite_principale_etablissement: str | None = Field(
         None,
-        alias="champs",
-        description="List of fields requested in the response. Used as a parameter to restrict the variables returned by the API.",
+        alias="nomenclatureActivitePrincipaleEtablissement",
+        description="Main activity code for the establishment.",
     )
-    nombre: int | None = Field(
-        None,
-        alias="nombre",
-        description="Number of results to display per page. Default value is 20 for JSON responses.",
-    )
-    curseur: str | None = Field(
-        None,
-        alias="curseur",
-        description="Pagination cursor used to retrieve the next page of results. Recommended for deep pagination in JSON format.",
-    )
-    afficher_score: bool | None = Field(
-        None,
-        alias="afficherScore",
-        description="Indicator for whether to display the relevance score in the response.",
-    )
+    # champs: list[str] | None = Field(
+    #     None,
+    #     alias="champs",
+    #     description="List of fields requested in the response. Used as a parameter to restrict the variables returned by the API.",
+    # )

@@ -4,7 +4,7 @@ from typing import Literal
 import httpx2
 import pydantic
 
-from backend._insee_v4.models import MultiCriteriaResponseModel, UniteLegale, Etablissement, 
+from backend._insee_v4.models import Etablissement, MultipleItemsResponse, UniteLegale
 from backend.models import ResponseErrorModel
 from utils import environ
 
@@ -79,7 +79,7 @@ class EtablissementsPostBody(BasePostBody):
 
 class Requester:
     base_url: str = "https://api.insee.fr/api-sirene/4/{final_path}"
-    search_url = "/etat-courant/{resource}/{value}"
+    search_url = "etat-courant/{resource}/{value}"
 
     def __init__(
         self, resource: Literal["unites-legales", "etablissements"] = "unites-legales"
@@ -98,7 +98,13 @@ class Requester:
         *,
         search: UniteLegalPostBody | EtablissementsPostBody | None = None,
         siret_or_siren: str | None = None,
-    ) -> UniteLegale | MultiCriteriaResponseModel | None:
+    ) -> (
+        UniteLegale
+        | Etablissement
+        | MultipleItemsResponse[UniteLegale]
+        | MultipleItemsResponse[Etablissement]
+        | None
+    ):
         """Sends a request to the INSEE API based on the search model and URL parameter.
 
         Args:
@@ -107,7 +113,7 @@ class Requester:
             testing (bool): If True, returns the URL and headers without making the actual request.
 
         Returns:
-            UniteLegale | MultiCriteriaResponseModel: The response model from the INSEE API.
+            UniteLegale | Etablissement | MultipleItemsResponse[UniteLegale] | MultipleItemsResponse[Etablissement]: The response model from the INSEE API.
         """
 
         api_key: str = environ.string("INSEE_API_KEY_V4")
@@ -160,17 +166,21 @@ class Requester:
 
                 case 200:
                     self._cached_response = response
-                    # return self._cached_response.json()
+
                     if self.single_search:
                         if self.resource == "unites-legales":
-                            return UniteLegale(**self._cached_response.json())
-                        
+                            return UniteLegale(**response.json())
+
                         if self.resource == "etablissements":
-                            return Etablissements(**self._cached_response.json())
+                            return Etablissement(**response.json())
                     else:
                         if self.resource == "unites-legales":
-                            return MultiCriteriaResponseModel(
-                                **self._cached_response.json()
+                            return MultipleItemsResponse[UniteLegale].model_validate(
+                                response.json()
+                            )
+                        if self.resource == "etablissements":
+                            return MultipleItemsResponse[Etablissement].model_validate(
+                                response.json()
                             )
 
                 case _:
@@ -194,5 +204,5 @@ class Requester:
         if not self.single_search:
             siret_or_siren = "multicritere"
 
-        final_url = self.search_url.format(resource=self.resource, value=siret_or_siren)
-        return self.base_url.format(final_path=final_url)
+        path = self.search_url.format(resource=self.resource, value=siret_or_siren)
+        return self.base_url.format(final_path=path.strip("/"))
