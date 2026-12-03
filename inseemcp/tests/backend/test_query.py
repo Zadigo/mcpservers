@@ -1,6 +1,6 @@
 import pytest
 
-from backend import (
+from backend._insee import (
     condition_and,
     condition_or,
     condition_or_dict,
@@ -18,27 +18,39 @@ def test_condition_period():
 
 
 def test_condition_to():
-    assert condition_to("someYear:2025", "someYear:2026") == "[someYear:2025 TO someYear:2026]"
+    assert (
+        condition_to("someYear:2025", "someYear:2026")
+        == "[someYear:2025 TO someYear:2026]"
+    )
 
 
 def test_condition_or():
-    assert condition_or(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, "value1", "value2") == "denominationUniteLegale:value1 OR denominationUniteLegale:value2"
+    assert (
+        condition_or(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, "value1", "value2")
+        == "denominationUniteLegale:value1 OR denominationUniteLegale:value2"
+    )
 
 
 def test_condition_and():
-    assert condition_and(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, "value1", "value2") == "denominationUniteLegale:value1 AND denominationUniteLegale:value2"
+    assert (
+        condition_and(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, "value1", "value2")
+        == "denominationUniteLegale:value1 AND denominationUniteLegale:value2"
+    )
 
 
 def test_key_value_pair():
-    assert key_value_pair(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, "value") == "denominationUniteLegale:value"
+    assert (
+        key_value_pair(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, "value")
+        == "denominationUniteLegale:value"
+    )
 
 
 @pytest.mark.parametrize(
-    'input,expected',
+    "input,expected",
     [
         ("value*", "denominationUniteLegale:value*"),
         ("value", "denominationUniteLegale:value*"),
-    ]
+    ],
 )
 def test_wild_card(input, expected):
     assert wild_card(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, input) == expected
@@ -49,6 +61,8 @@ def test_inversion():
 
 
 def test_condition_or_dict():
-    result = condition_or_dict({ BusinessColumnEnum.DENOMINATION_UNITE_LEGALE: 'some value' })
+    result = condition_or_dict(
+        {BusinessColumnEnum.DENOMINATION_UNITE_LEGALE: "some value"}
+    )
     assert isinstance(result, str)
     assert result == "denominationUniteLegale:some value"

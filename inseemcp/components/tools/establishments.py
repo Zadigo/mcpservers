@@ -8,7 +8,7 @@ from fastmcp import Client
 from fastmcp.tools import tool
 from fastmcp.utilities.types import File
 
-from backend import (
+from backend._insee import (
     join_operator,
     key_value_pair,
     wild_card,

@@ -2,18 +2,22 @@ from collections.abc import Sequence
 
 from fastmcp.tools import tool
 
-from backend.base import InpiRequest
+from backend._inpi.models import (
+    InpiLoginModel,
+    InpiQueryModel,
+    InpiSearchEnterpriseModel,
+)
+from backend._inpi.utils import InpiRequest
 from backend.utils import api_login
-from models.inpi import InpiLoginModel, InpiQueryModel, InpiSearchEnterpriseModel
 from utils import environ, get_redis
 
 
 @tool
 async def search_inpi_database_by_siren(
-    siren: list[str], 
-    zip_codes: list[str] | None = None, 
-    page: int = 1, 
-    company_name: str | None = None
+    siren: list[str],
+    zip_codes: list[str] | None = None,
+    page: int = 1,
+    company_name: str | None = None,
 ) -> Sequence[InpiSearchEnterpriseModel]:
     db = get_redis()
 
@@ -21,19 +25,19 @@ async def search_inpi_database_by_siren(
     auth_token = db.get(storage_key)
     if auth_token is None:
         credentials = {
-            'username': environ.string('INPI_USERNAME'),
-            'password': environ.string('INPI_PASSWORD')
+            "username": environ.string("INPI_USERNAME"),
+            "password": environ.string("INPI_PASSWORD"),
         }
-        
+
         response = api_login(
-            'https://registre-national-entreprises.inpi.fr/api/sso/login',
+            "https://registre-national-entreprises.inpi.fr/api/sso/login",
             credentials,
-            InpiLoginModel
+            InpiLoginModel,
         )
 
         db.set(storage_key, response.token)
-        db.set('mcpservers:insee_cache', response.model_dump())
-    
+        db.set("mcpservers:insee_cache", response.model_dump())
+
     instance = InpiRequest()
     query = InpiQueryModel(
         siren=siren,
@@ -51,7 +55,7 @@ async def search_inpi_database_by_siren(
     json_response = instance.get_model(instance._cached_response.json())
     if json_response is None:
         return []
-    
+
     if isinstance(json_response, (list, tuple)):
         return json_response
 
