@@ -2,41 +2,10 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from backend._inpi.constants import UserRolesEnum
-
-
-class InpiQueryModel(BaseModel):
-    pageSize: int | None = Field(
-        20, description="Number of results per page", ge=1, le=100
-    )
-    page: int | None = Field(1, description="Page number", ge=1)
-    activitySectors: str | None = Field(None, description="Activity sectors")
-    companyName: str | None = Field(None, description="Company name")
-    siren: list[str] | None = Field(None, description="Company SIREN numbers")
-    zipCodes: list[str] | None = Field(None, description="Company zip codes")
-
-    def model_dump(self, **kwargs):
-        # The official APi expects array parameters to be suffixed with []
-        # when in python cannot have keys with square brackets directly, therefore,
-        # we need to manually append '[]' to the keys for array parameters
-        data = super().model_dump(**kwargs)
-        expected_query: dict[str, Any] = {}
-        for key, value in data.items():
-            if key == "siren":
-                expected_query["siren[]"] = value
-                continue
-
-            if key == "zipCodes":
-                expected_query["zipCodes[]"] = value
-                continue
-
-            expected_query[key] = value
-        return expected_query
-
 
 class InpiUserInfoModel(BaseModel):
     id: int = Field(..., description="User ID")
-    roles: list[UserRolesEnum] = Field(..., description="User roles")
+    roles: list[str] = Field(..., description="User roles")
     email: str = Field(..., description="User email")
     firstname: str = Field(..., description="User first name")
     lastname: str = Field(..., description="User last name")

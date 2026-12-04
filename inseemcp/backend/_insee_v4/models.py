@@ -1,5 +1,3 @@
-from datetime import date, datetime
-
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -49,7 +47,12 @@ class UniteLegale(BaseModel):
         alias="unitePurgeeUniteLegale",
         description="Indicates whether the legal unit is a purged unit (true if purged). For non-purged units, this variable is not present in the response.",
     )
-    date_creation_unite_legale: date | None = Field(
+    # date_creation_unite_legale: date | None = Field(
+    #     None,
+    #     alias="dateCreationUniteLegale",
+    #     description="Date of creation of the legal unit.",
+    # )
+    date_creation_unite_legale: str | None = Field(
         None,
         alias="dateCreationUniteLegale",
         description="Date of creation of the legal unit.",
@@ -59,7 +62,12 @@ class UniteLegale(BaseModel):
         alias="etatUniteLegale",
         description="Administrative state of the legal unit during the period. A = active enterprise, C = ceased enterprise.",
     )
-    date_effet_etat_unite_legale: date | None = Field(
+    # date_effet_etat_unite_legale: date | None = Field(
+    #     None,
+    #     alias="dateEffetEtatUniteLegale",
+    #     description="Effective date of the administrative state of the legal unit.",
+    # )
+    date_effet_etat_unite_legale: str | None = Field(
         None,
         alias="dateEffetEtatUniteLegale",
         description="Effective date of the administrative state of the legal unit.",
@@ -149,7 +157,12 @@ class UniteLegale(BaseModel):
         alias="nomenclatureActivitePrincipaleUniteLegale",
         description="Nomenclature used to code the principal activity. Indicates which activity nomenclature (e.g., NAFRev2, NAF25) the activitePrincipaleUniteLegale variable is based on.",
     )
-    date_effet_activite_principale_unite_legale: date | None = Field(
+    # date_effet_activite_principale_unite_legale: date | None = Field(
+    #     None,
+    #     alias="dateEffetActivitePrincipaleUniteLegale",
+    #     description="Effective date of the principal activity for the legal unit.",
+    # )
+    date_effet_activite_principale_unite_legale: str | None = Field(
         None,
         alias="dateEffetActivitePrincipaleUniteLegale",
         description="Effective date of the principal activity for the legal unit.",
@@ -159,7 +172,12 @@ class UniteLegale(BaseModel):
         alias="activitePrincipaleNAF08UniteLegale",
         description="Principal activity of the legal unit coded specifically according to the NAF 2008 (NAF rév. 2) nomenclature.",
     )
-    date_effet_naf08_unite_legale: date | None = Field(
+    # date_effet_naf08_unite_legale: date | None = Field(
+    #     None,
+    #     alias="dateEffetNAF08UniteLegale",
+    #     description="Effective date of the NAF 2008 activity coding for the legal unit.",
+    # )
+    date_effet_naf08_unite_legale: str | None = Field(
         None,
         alias="dateEffetNAF08UniteLegale",
         description="Effective date of the NAF 2008 activity coding for the legal unit.",
@@ -184,7 +202,12 @@ class UniteLegale(BaseModel):
         alias="societeMissionUniteLegale",
         description="Indicates whether the legal unit holds the 'Société à Mission' status (mission-driven company).",
     )
-    date_dernier_traitement_unite_legale: datetime | None = Field(
+    # date_dernier_traitement_unite_legale: datetime | None = Field(
+    #     None,
+    #     alias="dateDernierTraitementUniteLegale",
+    #     description="Date of the last update made to the Sirene directory for this Siren number. Format: YYYY-MM-DDTHH:MM:SS.",
+    # )
+    date_dernier_traitement_unite_legale: str | None = Field(
         None,
         alias="dateDernierTraitementUniteLegale",
         description="Date of the last update made to the Sirene directory for this Siren number. Format: YYYY-MM-DDTHH:MM:SS.",
@@ -192,125 +215,228 @@ class UniteLegale(BaseModel):
 
 
 # #####
-# Establihsments
+# Establishments
 # #####
 
 
-class Etablissement(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
+class AdresseEtablissement(BaseModel):
+    complement_adresse_etablissement: str | None = Field(
+        None,
+        alias="complementAdresseEtablissement",
+        description="Additional address information for the establishment (building, floor, apartment, etc.).",
+    )
+    numero_voie_etablissement: str | None = Field(
+        None,
+        alias="numeroVoieEtablissement",
+        description="Street number of the establishment's address.",
+    )
+    indice_repetition_etablissement: str | None = Field(
+        None,
+        alias="indiceRepetitionEtablissement",
+        description="Repetition index in the street for the establishment's address (e.g., BIS, TER).",
+    )
+    numero_voie_fin_etablissement: str | None = Field(
+        None,
+        alias="numeroVoieFinEtablissement",
+        description="End street number for the establishment's address, used when the address spans a range of numbers.",
+    )
+    indice_repetition_fin_etablissement: str | None = Field(
+        None,
+        alias="indiceRepetitionFinEtablissement",
+        description="End repetition index in the street for the establishment's address.",
+    )
+    type_voie_etablissement: str | None = Field(
+        None,
+        alias="typeVoieEtablissement",
+        description="Type of street (e.g., RUE, AVENUE, BOULEVARD) for the establishment's address.",
+    )
+    libelle_voie_etablissement: str | None = Field(
+        None,
+        alias="libelleVoieEtablissement",
+        description="Label (name) of the street for the establishment's address.",
+    )
+    code_postal_etablissement: str | None = Field(
+        None,
+        alias="codePostalEtablissement",
+        description="Postal code of the establishment's address.",
+    )
+    libelle_commune_etablissement: str | None = Field(
+        None,
+        alias="libelleCommuneEtablissement",
+        description="Label of the commune (municipality) for the establishment's address in France.",
+    )
+    libelle_commune_etranger_etablissement: str | None = Field(
+        None,
+        alias="libelleCommuneEtrangerEtablissement",
+        description="Label of the foreign commune/locality for an address located outside France.",
+    )
+    code_commune_etablissement: str | None = Field(
+        None,
+        alias="codeCommuneEtablissement",
+        description="INSEE code of the commune for the establishment's address.",
+    )
+    code_pays_etranger_etablissement: str | None = Field(
+        None,
+        alias="codePaysEtrangerEtablissement",
+        description="Code of the foreign country for an establishment located outside France.",
+    )
+    libelle_pays_etranger_etablissement: str | None = Field(
+        None,
+        alias="libellePaysEtrangerEtablissement",
+        description="Label of the foreign country for an establishment located outside France.",
+    )
+    identifiant_adresse_etablissement: str | None = Field(
+        None,
+        alias="identifiantAdresseEtablissement",
+        description="Unique identifier of the establishment's address.",
+    )
+    coordonnee_lambert_abscisse_etablissement: str | None = Field(
+        None,
+        alias="coordonneeLambertAbscisseEtablissement",
+        description="Lambert coordinate X (abscissa) of the establishment's address.",
+    )
+    coordonnee_lambert_ordonnee_etablissement: str | None = Field(
+        None,
+        alias="coordonneeLambertOrdonneeEtablissement",
+        description="Lambert coordinate Y (ordinate) of the establishment's address.",
+    )
 
+    model_config = {"populate_by_name": True}
+
+
+class Etablissement(BaseModel):
     siren: str | None = Field(
         None,
         alias="siren",
-        description="Siren number of the legal unit (entreprise) to which the establishment belongs. A 9-digit identifier.",
+        description="Siren number of the legal unit (entreprise) to which the establishment belongs. 9 digits.",
     )
-    # nic: str | None = Field(
-    #     None,
-    #     alias="nic",
-    #     description="NIC of the establishment. A 5-digit identifier.",
-    # )
+    nic: str | None = Field(
+        None,
+        alias="nic",
+        description="Internal classification number (NIC) of the establishment. 5 characters.",
+    )
     siret: str | None = Field(
         None,
         alias="siret",
-        description="Siret number of the establishment. A 14-digit identifier formed by concatenating the Siren (9 digits) and the NIC (5 digits).",
-    )
-    activite_principale_etablissement: str | None = Field(
-        None,
-        alias="activitePrincipaleEtablissement",
-        description="Principal activity (APE code) of the establishment. A code of 4 digits plus 1 letter, extracted from the French NAF (Nomenclature d'Activités Française).",
-    )
-    etat_etablissement: str | None = Field(
-        None,
-        alias="etatEtablissement",
-        description="Administrative state of the establishment. Typically 'A' (active) or 'C' (ceased).",
+        description="Siret number of the establishment. Concatenation of siren (9 digits) and nic (5 digits).",
     )
     statut_diffusion_etablissement: str | None = Field(
         None,
         alias="statutDiffusionEtablissement",
-        description="Diffusion status of the establishment. 'O' indicates the establishment is publicly diffusable.",
+        description="Diffusion status of the establishment. Always 'O' (publicly diffusable).",
     )
+    # date_creation_etablissement: datetime | None = Field(
+    #     None,
+    #     alias="dateCreationEtablissement",
+    #     description="Date of creation of the establishment. Format: YYYY-MM-DD.",
+    # )
     date_creation_etablissement: str | None = Field(
         None,
         alias="dateCreationEtablissement",
-        description="Date of creation of the establishment, provided as a period (debut/fin).",
+        description="Date of creation of the establishment. Format: YYYY-MM-DD.",
     )
-    # appellations_etablissement: str | None = Field(
-    #     None,
-    #     alias="appellationsEtablissement",
-    #     description="Trade names or appellations associated with the establishment.",
-    # )
-    # complement_adresse_etablissement: str | None = Field(
-    #     None,
-    #     alias="complementAdresseEtablissement",
-    #     description="Additional address information for the establishment (e.g., building, floor, or distribution speciale).",
-    # )
-    # numero_voie_etablissement: str | None = Field(
-    #     None,
-    #     alias="numeroVoieEtablissement",
-    #     description="Street number of the establishment's address. If multiple numbers are indicated (e.g., 5-7), the first number is recorded here.",
-    # )
-    # indice_repetition_etablissement: str | None = Field(
-    #     None,
-    #     alias="indiceRepetitionEtablissement",
-    #     description="Repetition index in the street for the establishment's address (e.g., BIS, TER). Optional and associated with the street number.",
-    # )
-    # numero_voie_fin_etablissement: str | None = Field(
-    #     None,
-    #     alias="numeroVoieFinEtablissement",
-    #     description="End street number for the establishment's address, used when an address spans a range of numbers.",
-    # )
-    # type_voie_etablissement: str | None = Field(
-    #     None,
-    #     alias="typeVoieEtablissement",
-    #     description="Type of street (e.g., RUE, AVENUE, BOULEVARD) for the establishment's address.",
-    # )
-    # libelle_voie_etablissement: str | None = Field(
-    #     None,
-    #     alias="libelleVoieEtablissement",
-    #     description="Label (name) of the street for the establishment's address.",
-    # )
-    # libelle_commune_etablissement: str | None = Field(
-    #     None,
-    #     alias="libelleCommuneEtablissement",
-    #     description="Label of the commune (municipality) for the establishment's address.",
-    # )
-    # libelle_pays_etranger_etablissement: str | None = Field(
-    #     None,
-    #     alias="libellePaysEtrangerEtablissement",
-    #     description="Label of the foreign country for the establishment's address, if located outside France.",
-    # )
-    # code_officiel_geographique_etablissement: str | None = Field(
-    #     None,
-    #     alias="codeOfficielGeographiqueEtablissement",
-    #     description="Official geographic code (COG) of the commune for the establishment's address, as defined by INSEE.",
-    # )
-    # code_postal_etablissement: str | None = Field(
-    #     None,
-    #     alias="codePostalEtablissement",
-    #     description="Postal code of the establishment's address.",
-    # )
-    nom_commercial_etablissement: str | None = Field(
+    etat_etablissement: str | None = Field(
         None,
-        alias="nomCommercialEtablissement",
-        description="Commercial name of the establishment.",
+        alias="etatEtablissement",
+        description="Administrative state of the establishment. A = active, F = closed (fermé).",
+    )
+    # date_effet_etat_etablissement: datetime | None = Field(
+    #     None,
+    #     alias="dateEffetEtatEtablissement",
+    #     description="Effective date of the establishment's administrative state.",
+    # )
+    date_effet_etat_etablissement: str | None = Field(
+        None,
+        alias="dateEffetEtatEtablissement",
+        description="Effective date of the establishment's administrative state.",
     )
     etablissement_siege: bool | None = Field(
         None,
         alias="etablissementSiege",
-        description="Indicator specifying whether the Siret is that of the head office (siège) or not.",
+        description="Indicator specifying whether the Siret is that of the head office (siège).",
     )
-    date_dernier_traitement_etablissement: str | None = Field(
+    enseigne1_etablissement: str | None = Field(
         None,
-        alias="dateDernierTraitementEtablissement",
-        description="Date of the last update made to the Sirene directory for this establishment, provided as a period (debut/fin). Format: YYYY-MM-DDTHH:MM:SS.",
+        alias="enseigne1Etablissement",
+        description="First line of the establishment's trade name (enseigne).",
+    )
+    enseigne2_etablissement: str | None = Field(
+        None,
+        alias="enseigne2Etablissement",
+        description="Second line of the establishment's trade name (enseigne).",
+    )
+    enseigne3_etablissement: str | None = Field(
+        None,
+        alias="enseigne3Etablissement",
+        description="Third line of the establishment's trade name (enseigne).",
+    )
+    nom_commercial_etablissement: str | None = Field(
+        None,
+        alias="nomCommercialEtablissement",
+        description="Commercial name under which the establishment is known to the public.",
+    )
+    activite_principale_etablissement: str | None = Field(
+        None,
+        alias="activitePrincipaleEtablissement",
+        description="Principal activity (APE code) of the establishment. 4 digits + 1 letter from the French NAF nomenclature.",
     )
     nomenclature_activite_principale_etablissement: str | None = Field(
         None,
         alias="nomenclatureActivitePrincipaleEtablissement",
-        description="Main activity code for the establishment.",
+        description="Nomenclature used to code the establishment's principal activity (e.g., NAF25, NAFRev2).",
     )
-    # champs: list[str] | None = Field(
+    # date_effet_activite_principale_etablissement: datetime | None = Field(
     #     None,
-    #     alias="champs",
-    #     description="List of fields requested in the response. Used as a parameter to restrict the variables returned by the API.",
+    #     alias="dateEffetActivitePrincipaleEtablissement",
+    #     description="Effective date of the establishment's principal activity coding.",
     # )
+    date_effet_activite_principale_etablissement: str | None = Field(
+        None,
+        alias="dateEffetActivitePrincipaleEtablissement",
+        description="Effective date of the establishment's principal activity coding.",
+    )
+    activite_principale_naf08_etablissement: str | None = Field(
+        None,
+        alias="activitePrincipaleNAF08Etablissement",
+        description="Principal activity of the establishment coded specifically according to the NAF 2008 (NAF rév. 2) nomenclature.",
+    )
+    # date_effet_naf08_etablissement: datetime | None = Field(
+    #     None,
+    #     alias="dateEffetNAF08Etablissement",
+    #     description="Effective date of the NAF 2008 activity coding for the establishment.",
+    # )
+    date_effet_naf08_etablissement: str | None = Field(
+        None,
+        alias="dateEffetNAF08Etablissement",
+        description="Effective date of the NAF 2008 activity coding for the establishment.",
+    )
+    activite_principale_registre_metiers_etablissement: str | None = Field(
+        None,
+        alias="activitePrincipaleRegistreMetiersEtablissement",
+        description="Principal activity of the establishment as registered in the Répertoire des Métiers (Trades Directory).",
+    )
+    caractere_employeur_etablissement: str | None = Field(
+        None,
+        alias="caractereEmployeurEtablissement",
+        description="Employer status of the establishment. O = yes, N = no, null = not applicable.",
+    )
+    # date_dernier_traitement_etablissement: datetime | None = Field(
+    #     None,
+    #     alias="dateDernierTraitementEtablissement",
+    #     description="Date of the last update made to the Sirene directory for this establishment. Format: YYYY-MM-DDTHH:MM:SS.",
+    # )
+    date_dernier_traitement_etablissement: str | None = Field(
+        None,
+        alias="dateDernierTraitementEtablissement",
+        description="Date of the last update made to the Sirene directory for this establishment. Format: YYYY-MM-DDTHH:MM:SS.",
+    )
+    adresse_etablissement: AdresseEtablissement | None = Field(
+        None,
+        alias="adresseEtablissement",
+        description="Nested address structure containing all address-related fields for the establishment.",
+    )
+    score: float | None = Field(
+        None,
+        alias="score",
+        description="Relevance score of the establishment in multi-criteria search results.",
+    )

@@ -40,7 +40,7 @@ class MultiCriteriaSearchModel(QueryModel):
     )
 
 
-class Requester:
+class RequesterV3:
     base_url: str = "https://api.insee.fr/api-sirene/3.11/{param}"
     single_search_url = "https://api.insee.fr/api-sirene/3.11/{param}/{value}"
 

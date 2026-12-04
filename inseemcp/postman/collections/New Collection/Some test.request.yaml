@@ -1,0 +1,8 @@
+$kind: mcp-request
+transport: stdio
+command: uv --directory /Volumes/Coding/Projects/Open-Source/mcpservers/inseemcp/.venv/bin run fastmcp run /Volumes/Coding/Projects/Open-Source/mcpservers/inseemcp/app.py:mcp
+message: ""
+settings:
+  version: auto
+  requestTimeout: 0
+order: 1000

@@ -2,20 +2,20 @@ import pytest
 
 from backend._insee.utils import (
     MultiCriteriaSearchModel,
-    Requester,
+    RequesterV3,
     SearchModel,
 )
 
 
-class TestRequester:
+class TestRequesterV3:
     def test_instance_creation(self):
-        instance = Requester()
+        instance = RequesterV3()
         assert instance is not None
         assert instance.param == "siret"
 
     @pytest.mark.e2e
     async def test_search_siren(self, siren_number):
-        instance = Requester(param="siren")
+        instance = RequesterV3(param="siren")
         assert instance is not None
         assert instance.param == "siren"
 
@@ -38,6 +38,6 @@ async def test_single_search(api_request):
     assert response["url"] == "https://api.insee.fr/api-sirene/3.11/siren/123556"
 
 
-async def test_simple_requester(api_request, mocked_request):
+async def test_simple_requesterV3(api_request, mocked_request):
     response = await api_request(SearchModel())
     assert response is not None

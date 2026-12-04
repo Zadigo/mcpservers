@@ -11,7 +11,7 @@ from backend._insee.query import (
 )
 from backend._insee.utils import (
     MultiCriteriaSearchModel,
-    Requester,
+    RequesterV3,
     SearchModel,
 )
 from components.utils import select_response
@@ -56,7 +56,7 @@ async def get_siren(siren: str, date: str | None = None):
         ValueError: If the SIREN or date has an invalid format.
         ...: If the INSEE API request fails.
     """
-    instance = Requester(single_search=True)
+    instance = RequesterV3(single_search=True)
     await instance(SearchModel(date=date), url_param=siren)
     return select_response(instance)
 
@@ -143,7 +143,7 @@ async def search_legal_units_by_siren_prefix(
         ...:
             If the INSEE API request fails.
     """
-    instance = Requester(single_search=False, param="siren")
+    instance = RequesterV3(single_search=False, param="siren")
 
     str_query = wild_card(BusinessColumnEnum.SIREN, siren_prefix)
     and_query: list[str | None] = []
@@ -246,7 +246,7 @@ async def search_legal_units_by_name_prefix(
         ...:
             If the INSEE API request fails.
     """
-    instance = Requester(single_search=False, param="siren")
+    instance = RequesterV3(single_search=False, param="siren")
 
     name_fields = [
         BusinessColumnEnum.NOM_UNITE_LEGALE,
@@ -283,7 +283,7 @@ async def get_legal_units_column_has_no_value(column_name: str):
     Arguments:
         column_name (str): The column to check for no value.
     """
-    instance = Requester(single_search=False)
+    instance = RequesterV3(single_search=False)
     str_query = inversion(wild_card(BusinessColumnEnum.__getitem__(column_name)))
     await instance(MultiCriteriaSearchModel(q=str_query))
     return select_response(instance)
@@ -302,7 +302,7 @@ async def legal_units_exact_search(
         count (int): The number of search results to return.
         offset (int): The offset for the search results.
     """
-    instance = Requester(single_search=False)
+    instance = RequesterV3(single_search=False)
 
     str_query = condition_period(
         key_value_pair(BusinessColumnEnum.__getitem__(column_name), value)
@@ -335,7 +335,7 @@ async def get_legal_units_by_name_and_location(
     Returns:
         A collection of matching legal unit records. Each result may contain legal unit information returned by the INSEE API.
     """
-    instance = Requester(single_search=False, param="siret")
+    instance = RequesterV3(single_search=False, param="siret")
 
     str_query1 = key_value_pair(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, name)
     str_query2 = key_value_pair(
@@ -370,7 +370,7 @@ async def search_legal_units_by_address(
         count (int): The number of search results to return.
         offset (int): The offset for the search results.
     """
-    instance = Requester(single_search=False, param="siret")
+    instance = RequesterV3(single_search=False, param="siret")
 
     str_query1 = wild_card(BusinessColumnEnum.LIBELLE_VOIE_ETABLISSEMENT)
     str_query2 = wild_card(

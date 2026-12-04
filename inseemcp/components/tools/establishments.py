@@ -13,24 +13,44 @@ from backend._insee import (
     key_value_pair,
     wild_card,
 )
-from backend._insee.utils import MultiCriteriaSearchModel, Requester, SearchModel
+from backend._insee.models import BaseResponseModel
+from backend._insee.utils import MultiCriteriaSearchModel, RequesterV3
+from backend._insee_v4.models import Etablissement
+from backend._insee_v4.utils import Requester
+from backend.models import ResponseErrorModel
 from components.utils import select_response
-from models.base import BaseResponseModel, BusinessColumnEnum
-from utils import get_redis
+from models.base import BusinessColumnEnum
+from utils import get_redis, logger
 
 
 @tool
-async def get_siret(siret: str, date: str | None = None):
+async def get_siret(siret: str) -> Etablissement | ResponseErrorModel | None:
     """
     Search for a single SIRET number.
 
     Arguments:
         siret (str): The SIRET number to search for.
-        date (str | None): The date of the SIRET number to search for.
     """
-    instance = Requester(single_search=True, param="siret")
-    await instance(SearchModel(date=date), url_param=siret)
-    return select_response(instance)
+    # instance = Requester(single_search=True, param="siret")
+    # await instance(SearchModel(date=date), url_param=siret)
+    # return select_response(instance)
+
+    instance = Requester("etablissements")
+    response = await instance(siret_or_siren=siret)
+
+    if response is None:
+        return None
+
+    # if instance.has_error:
+    #     logger.error(f"An error occured: {instance.error.model_dump_json()}")
+    #     return instance.error
+
+    if bool(instance.error):
+        logger.error(f"An error occured: {instance.error.model_dump_json()}")
+        return instance.error
+
+    if isinstance(response, Etablissement):
+        return response
 
 
 @tool
@@ -66,7 +86,7 @@ async def search_establishments_name_startswith(
         - An empty or very broad prefix may produce a large number of
           results.
     """
-    instance = Requester(single_search=False, param="siret")
+    instance = RequesterV3(single_search=False, param="siret")
 
     str_query = wild_card(BusinessColumnEnum.DENOMINATION_UNITE_LEGALE, name)
 
@@ -117,7 +137,7 @@ async def search_establishments_by_code_naf(
         contain establishment and legal-unit information returned by the
         INSEE API.
     """
-    instance = Requester(single_search=False, param="siret")
+    instance = RequesterV3(single_search=False, param="siret")
 
     str_query = key_value_pair(
         BusinessColumnEnum.ACTIVITE_PRINCIPALE_NAF25_ETABLISSEMENT,
@@ -156,7 +176,7 @@ async def paginate_establishments(siren: str):
 
     redis_client = get_redis()
 
-    instance = Requester(single_search=False, param="siret")
+    instance = RequesterV3(single_search=False, param="siret")
     async with Client(mcp, mode="auto") as _:
         # Initial query to get the first page of results
         str_query = key_value_pair(BusinessColumnEnum.SIREN, siren)

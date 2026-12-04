@@ -13,6 +13,7 @@ dependencies = [
     "psycopg>=3.3.5",
     "pyarrow>=25.0.1",
     "pydantic>=2.13.5",
+    "pyjwt>=2.15.1",
     "python-dotenv>=1.2.3",
     "redis>=8.1.0",
     "seaborn>=0.13.2",

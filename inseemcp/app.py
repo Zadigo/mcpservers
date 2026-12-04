@@ -5,7 +5,8 @@ from fastmcp.apps.file_upload import FileUpload
 from fastmcp.resources import DirectoryResource
 from fastmcp.server.auth import JWTVerifier, MultiAuth, OAuthProxy
 from fastmcp.server.middleware.caching import ResponseCachingMiddleware
-from fastmcp.server.providers import FileSystemProvider, SkillsDirectoryProvider
+from fastmcp.server.providers import FileSystemProvider
+from fastmcp.skills.provider import SkillsDirectoryProvider
 from key_value.aio.stores.redis import RedisStore
 from mcp_types import (
     CompletionArgument,

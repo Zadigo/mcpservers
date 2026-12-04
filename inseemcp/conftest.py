@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, Mock, PropertyMock, patch
 import aiofiles
 import pytest
 
-from backend._insee.utils import Requester
+from backend._insee.utils import RequesterV3
 from utils import BASE_DIR
 
 
@@ -16,7 +16,7 @@ def siren_number():
 
 @pytest.fixture
 def api_request():
-    return Requester()
+    return RequesterV3()
 
 
 @pytest.fixture
@@ -36,7 +36,7 @@ def mocked_request():
         )
         mhttpx2.AsyncClient.__aexit__ = PropertyMock()
         mock = MagicMock(
-            spec=Requester,
+            spec=RequesterV3,
         )
         return mock
 

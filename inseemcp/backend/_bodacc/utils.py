@@ -14,7 +14,7 @@ class InpiRequest(BaseRequest[InpiSearchEnterpriseModel]):
     INPI enterprise with the INSEE database."""
 
     base_url = "https://registre-national-entreprises.inpi.fr/api/sso/login"
-    model: type[InpiSearchEnterpriseModel] = InpiSearchEnterpriseModel
+    model = InpiSearchEnterpriseModel
 
     async def __call__(
         self, headers: dict[str, str] | None = None, query: InpiQueryModel | None = None
@@ -29,7 +29,7 @@ class BodaccRequest(BaseRequest[BodaccModel]):
     Bodacc entry with the INSEE database."""
 
     base_url = "https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records"
-    model: type[BodaccModel] = BodaccModel
+    model = BodaccModel
 
     def clean(self, data) -> list[dict[str, Any]]:
         if data is not None and isinstance(data, dict):

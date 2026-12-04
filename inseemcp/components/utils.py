@@ -4,11 +4,11 @@ from typing import Any
 from fastmcp.tools import ToolResult
 
 from backend._insee.utils import (
-    Requester,
+    RequesterV3,
 )
 
 
-def select_response(instance: Requester):
+def select_response(instance: RequesterV3):
     meta = {"searched": "unités légales", "url": instance._final_url}
 
     if instance.error is not None:

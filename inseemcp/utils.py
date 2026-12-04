@@ -20,6 +20,7 @@ environ = TurboEnv()
 environ.load_envs(".env")
 
 environ.conditional("INSEE_API_KEY").to_not_be_empty()
+environ.conditional("INSEE_API_KEY_V4").to_not_be_empty()
 
 logging.basicConfig(level=logging.INFO, stream=sys.stderr)
 

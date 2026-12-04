@@ -2,30 +2,15 @@ import datetime
 import secrets
 from abc import ABC
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, Literal
 
 import httpx2
 import pandas
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 
 from backend.models import ResponseErrorModel
 from typings import TypeDataReturn
 from utils import DATA_DIR
-
-
-def api_login[R = BaseModel, L = BaseModel](
-    url: str, credentials: dict[str, Any], login_response: type[R]
-) -> R:
-    with httpx2.Client() as client:
-        response = client.post(url, json=credentials)
-        response.raise_for_status()
-
-        try:
-            auth_model = login_response(**response.json())
-        except ValidationError as e:
-            raise ValidationError(e)
-        else:
-            return auth_model
 
 
 class BaseRequest[T = BaseModel](ABC):
@@ -65,7 +50,11 @@ class BaseRequest[T = BaseModel](ABC):
         return data
 
     async def __call__(
-        self, headers: dict[str, str] | None = None, query: BaseModel | None = None
+        self,
+        headers: dict[str, str] | None = None,
+        query: BaseModel | None = None,
+        body: BaseModel | None = None,
+        method: Literal["get", "post"] = "get",
     ) -> TypeDataReturn:
         self.headers = headers or {} | self.headers
 
@@ -73,10 +62,19 @@ class BaseRequest[T = BaseModel](ABC):
             raise ValueError("The url does not have a valid format")
 
         async with httpx2.AsyncClient() as client:
-            params = query.model_dump(exclude_none=True) if query is not None else None
-            response = await client.get(
-                self.url, headers=self.headers, params=params, timeout=30
-            )
+            if method == "get":
+                params = (
+                    query.model_dump(exclude_none=True) if query is not None else None
+                )
+                response = await client.get(
+                    self.url, headers=self.headers, params=params, timeout=30
+                )
+            elif method == "post":
+                body_data = body.model_dump(exclude_none=True) if body else None
+                response = await client.post(
+                    self.url, headers=self.headers, json=body_data, timeout=30
+                )
+
             if response.status_code == 404:
                 self.error = ResponseErrorModel(
                     status_code=response.status_code,
