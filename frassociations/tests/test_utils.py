@@ -14,4 +14,4 @@ async def test_prefetch_files():
     df = await instance.prefetch_files(limit=2)
 
     assert df is not None
-    assert not df.empty
+    assert not df.is_empty()

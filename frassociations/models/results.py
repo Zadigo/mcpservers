@@ -1,178 +1,181 @@
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AssociationModel(BaseModel):
     """AssociationModel is a Pydantic model that represents information about an association."""
-    id: str = Field(
-        description="Unique identifier of the association"
-    )
+
+    model_config = ConfigDict(populate_by_name=True)
+
+    id: str = Field(alias="id", description="Unique identifier of the association")
     id_ex: str | None = Field(
-        default=None,
-        description="External ID of the association"
+        default=None, alias="id_ex", description="External ID of the association"
     )
     siret: str | None = Field(
-        default=None,
-        description="SIRET number of the association"
+        default=None, alias="siret", description="SIRET number of the association"
     )
     rup_mi: str | None = Field(
-        default=None,
-        description="RUP MI number of the association"
+        default=None, alias="rup_mi", description="RUP MI number of the association"
     )
     gestion: str | None = Field(
         default=None,
-        description="Gestion information of the association"
+        alias="gestion",
+        description="Gestion information of the association",
     )
-    date_creat: str | None = Field(
-        default=None,
-        description="Creation date of the association"
+    date_creation: str | None = Field(
+        default=None, alias="data_creat", description="Creation date of the association"
     )
-    date_decla: str | None = Field(
+    date_declaration: str | None = Field(
         default=None,
-        description="Declaration date of the association"
+        alias="date_declaration",
+        description="Declaration date of the association",
     )
-    date_publi: str | None = Field(
+    date_publication: str | None = Field(
         default=None,
-        description="Publication date of the association"
+        alias="date_publi",
+        description="Publication date of the association",
     )
-    date_disso: str | None = Field(
+    date_dissolution: str | None = Field(
         default=None,
-        description="Dissolution date of the association"
+        alias="date_disso",
+        description="Dissolution date of the association",
     )
     nature: str | None = Field(
-        default=None,
-        description="Nature of the association"
+        default=None, alias="nature", description="Nature of the association"
     )
     groupement: str | None = Field(
-        default=None,
-        description="Groupement of the association"
+        default=None, alias="groupement", description="Groupement of the association"
     )
     titre: str | None = Field(
-        default=None,
-        description="Title of the association"
+        default=None, alias="titre", description="Title of the association"
     )
     titre_court: str | None = Field(
-        default=None,
-        description="Short title of the association"
+        default=None, alias="titre_court", description="Short title of the association"
     )
     objet: str | None = Field(
-        default=None,
-        description="Object of the association"
+        default=None, alias="objet", description="Object of the association"
     )
     objet_social1: int | None = Field(
         default=None,
-        description="First social object of the association"
+        alias="objet_social1",
+        description="First social object of the association",
     )
     objet_social2: int | None = Field(
         default=None,
-        description="Second social object of the association"
+        alias="objet_social2",
+        description="Second social object of the association",
     )
-    adrs_complement: str | None = Field(
+    adresse_complement: str | None = Field(
         default=None,
-        description="Address complement of the association"
+        alias="adrs_complement",
+        description="Address complement of the association",
     )
-    adrs_numvoie: str | None = Field(
+    adresse_numero_voie: str | None = Field(
         default=None,
-        description="Address street number of the association"
+        alias="adrs_numvoie",
+        description="Address street number of the association",
     )
-    adrs_repetition: str | None = Field(
+    adresse_repetition: str | None = Field(
         default=None,
-        description="Address repetition of the association"
+        alias="adrs_repetition",
+        description="Address repetition of the association",
     )
-    adrs_typevoie: str | None = Field(
+    adresse_type_voie: str | None = Field(
         default=None,
-        description="Address street type of the association"
+        alias="adrs_typevoie",
+        description="Address street type of the association",
     )
-    adrs_libvoie: str | None = Field(
+    adresse_libvoie: str | None = Field(
         default=None,
-        description="Address street name of the association"
+        alias="adrs_libvoie",
+        description="Address street name of the association",
     )
-    adrs_distrib: str | None = Field(
+    adresse_distribution: str | None = Field(
         default=None,
-        description="Address distribution of the association"
+        alias="adrs_distrib",
+        description="Address distribution of the association",
     )
-    adrs_codeinsee: str | None = Field(
+    adresse_code_insee: str | None = Field(
         default=None,
-        description="Address INSEE code of the association"
+        alias="adrs_codeinsee",
+        description="Address INSEE code of the association",
     )
-    adrs_codepostal: float | None = Field(
+    adresse_code_postal: float | None = Field(
         default=None,
-        description="Address postal code of the association"
+        alias="adrs_codepostal",
+        description="Address postal code of the association",
     )
-    adrs_libcommune: str | None = Field(
+    adresse_lib_commune: str | None = Field(
         default=None,
-        description="Address commune name of the association"
+        alias="adrs_libcommune",
+        description="Address commune name of the association",
     )
     adrg_declarant: str | None = Field(
-        default=None,
-        description="Declarant of the association"
+        default=None, alias="adrg_declarant", description="Declarant of the association"
     )
     adrg_complemid: str | None = Field(
         default=None,
-        description="Complementary ID of the association"
+        alias="adrg_complemid",
+        description="Complementary ID of the association",
     )
     adrg_complemgeo: str | None = Field(
         default=None,
-        description="Geographical complement of the association"
+        alias="adrg_complemgeo",
+        description="Geographical complement of the association",
     )
     adrg_libvoie: str | None = Field(
-        default=None,
-        description="Street name of the association"
+        default=None, alias="adrg_libvoie", description="Street name of the association"
     )
     adrg_distrib: str | None = Field(
         default=None,
-        description="Distribution of the association"
+        alias="adrg_distrib",
+        description="Distribution of the association",
     )
     adrg_codepostal: str | None = Field(
         default=None,
-        description="Postal code of the association"
+        alias="adrg_codepostal",
+        description="Postal code of the association",
     )
     adrg_achemine: str | None = Field(
         default=None,
-        description="Routing information of the association"
+        alias="adrg_achemine",
+        description="Routing information of the association",
     )
     adrg_pays: str | None = Field(
-        default=None,
-        description="Country of the association"
+        default=None, alias="adrg_pays", description="Country of the association"
     )
     dir_civilite: str = Field(
         default=None,
-        description="Director civility of the association"
+        alias="dir_civilite",
+        description="Director civility of the association",
     )
     siteweb: str | None = Field(
-        default=None,
-        description="Website of the association"
+        default=None, alias="siteweb", description="Website of the association"
     )
     publiweb: int | None = Field(
         default=None,
-        description="Publication web status of the association"
+        alias="publiweb",
+        description="Publication web status of the association",
     )
     observation: str | None = Field(
         default=None,
-        description="Observations about the association"
+        alias="observation",
+        description="Observations about the association",
     )
     position: str | None = Field(
-        default=None,
-        description="Position of the association"
+        default=None, alias="position", description="Position of the association"
     )
-    maj_time: int | None = Field(
+    derniere_mise_a_jour: str | None = Field(
         default=None,
-        description="Last update time of the association"
+        alias="maj_time",
+        description="Last update time of the association",
     )
-
 
 
 class ResponseModel(BaseModel):
     total: int = Field(
-        default=0,
-        description="Total number of associations matching the query",
-        ge=0
+        default=0, description="Total number of associations matching the query", ge=0
     )
     offset: int = Field(
-        default=0,
-        description="Offset of the current set of results",
-        ge=0
+        default=0, description="Offset of the current set of results", ge=0
     )
-    results: list[AssociationModel] = Field(
-        default_factory=list
-    )
+    results: list[AssociationModel] = Field(default_factory=list)
