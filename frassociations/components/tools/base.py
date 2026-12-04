@@ -30,8 +30,12 @@ async def get_association_by_title(
     specific title. The match can be an exact or partial match.
 
     Instructions
-        * Prefer this tool for name searching
-        *
+        * Prefer this tool for name searching an association by its title
+        * When there is no certainty on where the association might be called or located
+        * When looking to reduce a search by title and by "commune" location
+
+    When to not use this tool:
+        * For stricter searches, use `get_association_by_siret`
 
     Args:
         title (str): Title to filter the results.
@@ -105,11 +109,15 @@ async def get_associations_by_postal_code(postal_code: str) -> ResponseModel:
     * The postal code can be a five-digit number or,
     * A valid two-digit number representing the department code (e.g., 75 for Paris).
 
+    When to use:
+    * Roughly searching for association in a specific location
+
+    When not use:
+    * This tool might return a large quantity of data, prefer stricter location search with
+      `get_association_by_title` when able
+
     Args:
         postal_code (str): Postal code to filter the results.
-
-    Returns:
-        ResponseModel: Response model containing the list of association models matching the search criteria.
     """
     instance = FilesQueryset()
     df = await instance.prefetch_files()
