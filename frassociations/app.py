@@ -2,7 +2,8 @@ from contextlib import asynccontextmanager
 
 from fastmcp import FastMCP
 from fastmcp.resources import DirectoryResource
-from fastmcp.server.providers import FileSystemProvider, SkillsDirectoryProvider
+from fastmcp.server.providers import FileSystemProvider
+from fastmcp.skills.provider import SkillsDirectoryProvider
 from mcp_types import (
     CompletionArgument,
     CompletionContext,

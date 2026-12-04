@@ -29,7 +29,7 @@ class PaginationInfo(pydantic.BaseModel):
     number_of_pages: int
 
 
-def paginate[T = AssociationModel](
+def paginate[T](
     limit: int = 100, offset: int = 0, values: Sequence[T] = ()
 ) -> tuple[list[T], PaginationInfo]:
     limit = min(limit, 100)

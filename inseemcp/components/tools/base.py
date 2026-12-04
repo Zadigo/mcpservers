@@ -1,13 +1,11 @@
-# from fastmcp.dependencies import CurrentContext
-# from fastmcp.server.context import Context
-# from fastmcp.tools import tool
+from fastmcp import Client
+from fastmcp.tools import tool
+
+TARGET_SERVER = "http://127.0.0.1:8001/mcp"
 
 
-# @tool
-# async def process_file(file_uri: str, ctx: Context | None = None):
-#     ctx = ctx or CurrentContext()
-#     await ctx.info(f"Reading file from {file_uri}")
-#     content = await ctx.read_resource(file_uri)
-#     for item in content.contents:
-#         await ctx.info(f"Processing item: {item}")
-#         item.content
+@tool
+async def get_association_by_siret(siret: str):
+    async with Client(TARGET_SERVER) as client:
+        result = await client.call_tool("get_association_by_siret", {"siret": siret})
+        return result.data

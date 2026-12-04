@@ -69,7 +69,7 @@ async def get_association_by_title(
 
 
 @tool
-async def get_association_by_siret(siret: str) -> ResponseModel:
+async def get_association_by_siret(siret: str, offset: int = 0) -> ResponseModel:
     """
     Return a list of association models matching the given SIRET number.
 
@@ -77,13 +77,11 @@ async def get_association_by_siret(siret: str) -> ResponseModel:
     identify a specific physical establishment of a business
 
     When to not use this tool:
-    * For partial matches it is intended for exact SIRET number searches.
+    * For partial matches when looking for an association
 
     Args:
         siret (str): SIRET number to filter the results.
-
-    Returns:
-        ResponseModel: Response model containing the list of association models matching the search criteria.
+        offset (int): Offset for pagination.
     """
     instance = FilesQueryset()
     df = await instance.prefetch_files()
@@ -91,8 +89,8 @@ async def get_association_by_siret(siret: str) -> ResponseModel:
     df = df.filter(polars.col("siret").str.contains(siret))
     df = df.sort(by="titre")
 
-    values, _ = paginate(limit=len(df), offset=0, values=dataframe_to_models(df))
-    return ResponseModel(total=len(df), offset=0, results=values)
+    values, _ = paginate(offset=offset, values=dataframe_to_models(df))
+    return ResponseModel(total=len(df), offset=offset, results=values)
 
 
 @tool
@@ -115,9 +113,6 @@ async def get_associations_by_postal_code(postal_code: str) -> ResponseModel:
     """
     instance = FilesQueryset()
     df = await instance.prefetch_files()
-
-    # df = df[~df["adrs_codepostal"].isna()]
-    # df = df[df["adrs_codepostal"].astype(str).str.contains(postal_code)]
 
     df = df.filter(polars.col("adrs_codepostal").str.contains(postal_code))
     df = df.sort(by="adrs_codepostal")
